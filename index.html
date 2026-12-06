@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indeks Halaman Repository</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    h1 { margin-bottom: 8px; }
+    .meta { color: #555; font-size: 0.9rem; margin-bottom: 24px; }
+    ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+    a { display: block; padding: 12px 16px; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; color: #111; }
+    a:hover { border-color: #3730a3; background: #eef2ff; }
+    .badge { font-size: 0.75rem; color: #4338ca; float: right; }
+  </style>
+</head>
+<body>
+  <h1>Daftar Halaman &amp; Modul</h1>
+  <p class="meta">Otomatis dimuat dari folder <code>direktori/</code> di repository.</p>
+  <ul id="daftar-link"><li>Memuat daftar tautan...</li></ul>
+
+  <script>
+    const OWNER = "USERNAME_ANDA";
+    const REPO = "NAMA_REPO_ANDA";
+    const TARGET_DIR = "direktori"; // Kosongkan "" jika ingin membaca root repo
+
+    const container = document.getElementById("daftar-link");
+    const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${TARGET_DIR}`;
+
+    function formatJudul(namaFile) {
+      return namaFile
+        .replace(/\.html?$/i, "")
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    async function muatDaftarLink() {
+      try {
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const items = await res.json();
+
+        const links = items
+          .filter((item) => {
+            if (item.name.startsWith(".")) return false;
+            if (item.type === "file" && item.name.toLowerCase() !== "index.html") {
+              return item.name.toLowerCase().endsWith(".html");
+            }
+            if (item.type === "dir") return true;
+            return false;
+          })
+          .map((item) => {
+            const href = item.type === "dir"
+              ? `./${TARGET_DIR ? TARGET_DIR + "/" : ""}${item.name}/`
+              : `./${TARGET_DIR ? TARGET_DIR + "/" : ""}${item.name}`;
+            const tipe = item.type === "dir" ? "Folder" : "Halaman";
+            return `<li><a href="${href}">${formatJudul(item.name)}<span class="badge">${tipe}</span></a></li>`;
+          });
+
+        container.innerHTML = links.length
+          ? links.join("")
+          : "<li>Belum ada halaman yang ditambahkan di folder target.</li>";
+      } catch (err) {
+        container.innerHTML = `<li>Gagal memuat daftar: ${err.message}</li>`;
+      }
+    }
+
+    muatDaftarLink();
+  </script>
+</body>
+</html>
