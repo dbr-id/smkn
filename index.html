@@ -77,6 +77,11 @@
       padding-top: 10px;
       border-top: 1px solid #e2e8f0;
     }
+    .sync-note {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 14px;
+    }
   </style>
 </head>
 <body>
@@ -143,6 +148,7 @@
       <div id="daftar-link" class="module-grid rpl-grid">
         <div class="status-box">Sedang memuat daftar halaman dari folder <code>direktori/</code>...</div>
       </div>
+      <p class="sync-note" id="sync-status"></p>
     </section>
 
     <footer class="site-footer">
@@ -155,6 +161,13 @@
     const OWNER = "dbr-id";
     const REPO = "smkn";
     const TARGET_DIR = "direktori";
+    const CACHE_KEY = `rpl_dir_cache_${OWNER}_${REPO}_${TARGET_DIR}`;
+    const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 jam
+
+    // Daftar cadangan jika GitHub API sedang rate-limit (HTTP 403)
+    const FALLBACK_ITEMS = [
+      { name: "galeri.html", type: "file" }
+    ];
 
     const JUDUL_KHUSUS = {
       "galeri.html": "Galeri",
@@ -165,6 +178,7 @@
     const container = document.getElementById("daftar-link");
     const repoInfo = document.getElementById("repo-info");
     const searchInput = document.getElementById("cari-modul");
+    const syncStatus = document.getElementById("sync-status");
     const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${TARGET_DIR}`;
 
     repoInfo.textContent = `${OWNER}/${REPO}/${TARGET_DIR}`;
@@ -193,6 +207,28 @@
         : "Halaman web interaktif yang dipublikasikan melalui repository.";
     }
 
+    function susunItem(rawItems) {
+      const validItems = rawItems.filter((item) => {
+        if (!item || !item.name || item.name.startsWith(".")) return false;
+        if (item.type === "file" && item.name.toLowerCase() !== "index.html") {
+          return item.name.toLowerCase().endsWith(".html");
+        }
+        return item.type === "dir";
+      });
+
+      return validItems.map((item, idx) => {
+        const isDir = item.type === "dir";
+        return {
+          nomor: String(idx + 1).padStart(2, "0"),
+          judul: formatJudul(item.name),
+          href: isDir ? `./${TARGET_DIR}/${item.name}/` : `./${TARGET_DIR}/${item.name}`,
+          label: isDir ? "FOLDER" : "HALAMAN",
+          isDir,
+          deskripsi: buatDeskripsi(item.name, isDir)
+        };
+      });
+    }
+
     function renderGrid(filterText = "") {
       const q = filterText.trim().toLowerCase();
       const filtered = semuaItem.filter((item) => item.judul.toLowerCase().includes(q));
@@ -219,40 +255,49 @@
         .join("");
     }
 
-    async function muatDaftarLink() {
+    function bacaCache() {
       try {
-        const res = await fetch(apiUrl, { cache: "no-store" });
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
+        return parsed.items || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function simpanCache(items) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items }));
+      } catch {
+        // Abaikan jika storage penuh/diblokir
+      }
+    }
+
+    async function muatDaftarLink() {
+      const cached = bacaCache();
+      if (cached && cached.length) {
+        semuaItem = susunItem(cached);
+        renderGrid();
+        syncStatus.textContent = "Menampilkan data tersimpan (cache) sambil menyinkronkan dengan GitHub...";
+      }
+
+      try {
+        const res = await fetch(apiUrl);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const items = await res.json();
 
-        const validItems = items.filter((item) => {
-          if (item.name.startsWith(".")) return false;
-          if (item.type === "file" && item.name.toLowerCase() !== "index.html") {
-            return item.name.toLowerCase().endsWith(".html");
-          }
-          return item.type === "dir";
-        });
-
-        if (!validItems.length) {
-          container.innerHTML = `<div class="status-box">Belum ada halaman di folder <code>${TARGET_DIR}</code>.</div>`;
-          return;
-        }
-
-        semuaItem = validItems.map((item, idx) => {
-          const isDir = item.type === "dir";
-          return {
-            nomor: String(idx + 1).padStart(2, "0"),
-            judul: formatJudul(item.name),
-            href: isDir ? `./${TARGET_DIR}/${item.name}/` : `./${TARGET_DIR}/${item.name}`,
-            label: isDir ? "FOLDER" : "HALAMAN",
-            isDir,
-            deskripsi: buatDeskripsi(item.name, isDir)
-          };
-        });
-
+        simpanCache(items);
+        semuaItem = susunItem(items);
         renderGrid();
+        syncStatus.textContent = "Sinkron langsung dengan GitHub API.";
       } catch (err) {
-        container.innerHTML = `<div class="status-box error">Gagal memuat daftar (${err.message}).</div>`;
+        if (!semuaItem.length) {
+          semuaItem = susunItem(FALLBACK_ITEMS);
+          renderGrid();
+        }
+        syncStatus.textContent = `Mode cadangan aktif (${err.message} — batas permintaan API GitHub tercapai).`;
       }
     }
 
