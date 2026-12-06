@@ -6,8 +6,8 @@
   <title>Portal RPL — Rekayasa Perangkat Lunak | SMKN Kasomalang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <!-- Dekorasi Gelombang Latar -->
@@ -58,22 +58,34 @@
       </div>
 
       <div class="hero-content">
+        <span class="eyebrow">KONSENTRASI KEAHLIAN • RPL</span>
         <h1>Rekayasa Perangkat Lunak — SMKN Kasomalang</h1>
-        <p class="subtitle">Pusat informasi, modul pembelajaran, dokumentasi proyek, dan layanan digital Konsentrasi Keahlian RPL yang terhubung langsung ke folder <code>direktori/</code>.</p>
+        <p class="subtitle">Pusat informasi, modul pembelajaran, dokumentasi proyek, dan layanan digital RPL yang terhubung langsung ke folder <code>direktori/</code>.</p>
       </div>
     </section>
 
-    <!-- Daftar Halaman & Layanan Otomatis dari Folder direktori/ -->
+    <!-- Direktori Halaman & Layanan Otomatis -->
     <section class="modules-section">
       <div class="section-header">
-        <h2>Direktori Halaman, Modul &amp; Layanan RPL</h2>
-        <span class="repo-tag" id="repo-info">Memuat repository...</span>
+        <div>
+          <h2>Direktori Halaman, Modul &amp; Layanan RPL</h2>
+          <p class="section-desc">Setiap file <code>.html</code> atau subfolder baru di <code>direktori/</code> otomatis muncul sebagai kartu tautan.</p>
+        </div>
+        <div class="header-tools">
+          <span class="repo-tag" id="repo-info">Memuat repository...</span>
+          <input type="search" id="cari-modul" class="search-input" placeholder="Cari halaman..." aria-label="Cari halaman" />
+        </div>
       </div>
-      <p class="subtitle" style="margin-bottom: 20px;">Setiap halaman HTML atau subfolder yang ditambahkan ke <code>direktori/</code> akan tampil otomatis sebagai tautan aktif.</p>
+
       <div id="daftar-link" class="module-grid">
         <div class="status-box">Sedang memuat daftar halaman dari folder <code>direktori/</code>...</div>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <span>Rekayasa Perangkat Lunak • SMKN Kasomalang</span>
+      <span>Auto-Sync Repository</span>
+    </footer>
   </main>
 
   <script>
@@ -81,13 +93,24 @@
     const REPO = "smkn";
     const TARGET_DIR = "direktori"; // Kosongkan "" jika ingin membaca root repo
 
+    // Judul kustom berdasarkan nama file (huruf kecil)
+    const JUDUL_KHUSUS = {
+      "galeri.html": "Galeri"
+    };
+
     const container = document.getElementById("daftar-link");
     const repoInfo = document.getElementById("repo-info");
+    const searchInput = document.getElementById("cari-modul");
     const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${TARGET_DIR}`;
 
-    repoInfo.textContent = `${OWNER}/${REPO}/${TARGET_DIR}`;
+    repoInfo.textContent = TARGET_DIR ? `${OWNER}/${REPO}/${TARGET_DIR}` : `${OWNER}/${REPO}`;
+
+    let semuaItem = [];
 
     function formatJudul(namaFile) {
+      const key = namaFile.toLowerCase();
+      if (JUDUL_KHUSUS[key]) return JUDUL_KHUSUS[key];
+
       return namaFile
         .replace(/\.html?$/i, "")
         .replace(/^\d+[-_.\s]*/, "")
@@ -95,9 +118,47 @@
         .replace(/\b\w/g, (c) => c.toUpperCase());
     }
 
+    function buatDeskripsi(namaFile, isDir) {
+      const bersih = namaFile.toLowerCase();
+      if (bersih.includes("galeri")) return "Dokumentasi kegiatan praktik, proyek siswa, dan publikasi visual jurusan.";
+      if (bersih.includes("pkl")) return "Informasi praktik kerja lapangan, jurnal, dan administrasi industri.";
+      if (bersih.includes("modul") || bersih.includes("materi")) return "Bahan ajar dan latihan praktik terstruktur untuk siswa RPL.";
+      return isDir
+        ? "Subfolder proyek atau aplikasi web mandiri di dalam direktori."
+        : "Halaman web interaktif yang dipublikasikan melalui repository.";
+    }
+
+    function renderGrid(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const filtered = semuaItem.filter((item) => item.judul.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="status-box">Tidak ada halaman yang cocok dengan kata kunci "<strong>${filterText}</strong>".</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((item) => `
+          <a href="${item.href}" class="module-card">
+            <div class="card-top">
+              <span class="module-num">#${item.nomor}</span>
+              <span class="module-type ${item.isDir ? "is-dir" : ""}">${item.label}</span>
+            </div>
+            <div class="card-body">
+              <h3>${item.judul}</h3>
+              <p>${item.deskripsi}</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-arrow">Buka Halaman →</span>
+            </div>
+          </a>
+        `)
+        .join("");
+    }
+
     async function muatDaftarLink() {
       try {
-        const res = await fetch(apiUrl);
+        const res = await fetch(apiUrl, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const items = await res.json();
 
@@ -114,31 +175,30 @@
           return;
         }
 
-        container.innerHTML = validItems
-          .map((item, idx) => {
-            const href = item.type === "dir"
-              ? `./${TARGET_DIR ? TARGET_DIR + "/" : ""}${item.name}/`
-              : `./${TARGET_DIR ? TARGET_DIR + "/" : ""}${item.name}`;
-            const label = item.type === "dir" ? "PORTAL / FOLDER" : "HALAMAN";
-            const nomor = String(idx + 1).padStart(2, "0");
+        semuaItem = validItems.map((item, idx) => {
+          const isDir = item.type === "dir";
+          const prefix = TARGET_DIR ? `${TARGET_DIR}/` : "";
+          return {
+            nomor: String(idx + 1).padStart(2, "0"),
+            judul: formatJudul(item.name),
+            href: isDir ? `./${prefix}${item.name}/` : `./${prefix}${item.name}`,
+            label: isDir ? "FOLDER" : "HALAMAN",
+            isDir,
+            deskripsi: buatDeskripsi(item.name, isDir)
+          };
+        });
 
-            return `
-              <a href="${href}" class="module-card">
-                <div class="card-top">
-                  <span class="module-num">#${nomor}</span>
-                  <span class="module-type">${label}</span>
-                </div>
-                <h3>${formatJudul(item.name)}</h3>
-                <span class="card-arrow">Buka Halaman →</span>
-              </a>
-            `;
-          })
-          .join("");
+        renderGrid();
       } catch (err) {
-        container.innerHTML = `<div class="status-box error">Gagal memuat daftar (${err.message}). Pastikan nama OWNER, REPO, dan folder <code>${TARGET_DIR}</code> sudah sesuai.</div>`;
+        container.innerHTML = `
+          <div class="status-box error">
+            Gagal memuat daftar (${err.message}). Jika membuka file langsung dari lokal (<code>file://</code>) atau terkena batas API GitHub, jalankan melalui GitHub Pages / server lokal.
+          </div>
+        `;
       }
     }
 
+    searchInput.addEventListener("input", (e) => renderGrid(e.target.value));
     muatDaftarLink();
   </script>
 </body>
