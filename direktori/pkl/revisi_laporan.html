@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Audit &amp; Revisi Laporan — RPL SMKN Kasomalang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+
+  <!-- JSZip untuk inspeksi struktur internal .docx -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Mammoth.js untuk ekstraksi teks bersih dari .docx -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <!-- Marked.js untuk render hasil markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    .hidden { display: none !important; }
+
+    /* Navigasi & Header Halaman */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(15, 36, 86, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 9px 18px;
+      border-radius: 999px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateX(-3px);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      color: #ecfdf5;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Layout Dua Kolom Selaras Portal */
+    .audit-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Kartu Putih Beraksen Indigo (Selaras .module-card di style.css) */
+    .panel-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      padding: 22px;
+      border-top: 4px solid var(--indigo-dark);
+      box-shadow: 0 14px 30px rgba(12, 32, 74, 0.2);
+    }
+
+    .panel-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: var(--indigo-dark);
+      font-family: "Fira Code", monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      background: #e0e7ff;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative;
+      border: 2px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-active {
+      border-color: var(--indigo-dark);
+      background: #eef2ff;
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .drop-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--indigo-dark);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .drop-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .drop-title span {
+      color: var(--indigo-dark);
+    }
+
+    .drop-sub {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* Info File Terunggah */
+    .file-info-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    .file-info-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .docx-tag {
+      background: #059669;
+      color: #ffffff;
+      font-family: "Fira Code", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 8px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-stats {
+      font-size: 0.76rem;
+      color: #047857;
+    }
+
+    .btn-reset {
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #64748b;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-reset:hover {
+      color: #e11d48;
+      border-color: #fecdd3;
+    }
+
+    /* Pemilih Bab */
+    .chapter-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+    }
+
+    .chapter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chapter-head label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+
+    .word-badge {
+      font-family: "Fira Code", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      background: #ffffff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #c7d2fe;
+    }
+
+    .chapter-select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #a5b4fc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .chapter-select:focus {
+      box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.2);
+    }
+
+    .chapter-hint {
+      font-size: 0.74rem;
+      color: #475569;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    /* Tombol Utama */
+    .btn-primary {
+      margin-top: 16px;
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--indigo-dark) 0%, var(--bg-blue) 100%);
+      box-shadow: 0 10px 22px rgba(24, 119, 210, 0.28);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(24, 119, 210, 0.36);
+    }
+
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Langkah Audit & Acuan */
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      color: #475569;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.is-active {
+      background: #eef2ff;
+      border-color: #818cf8;
+    }
+
+    .step-item.is-done {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-family: "Fira Code", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item.is-active .step-num {
+      background: var(--indigo-dark);
+      color: #ffffff;
+    }
+
+    .step-item.is-done .step-num {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .step-item strong {
+      display: block;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .spec-row span:first-child {
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .spec-row span:last-child {
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .spec-sign {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .spec-sign .nip {
+      font-family: "Fira Code", monospace;
+      font-size: 0.74rem;
+      color: #475569;
+    }
+
+    /* Panel Kanan: Empty, Loading, & Hasil */
+    .state-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 18px;
+      border-top: 4px solid var(--indigo-dark);
+      padding: 48px 28px;
+      text-align: center;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 30px rgba(12, 32, 74, 0.2);
+    }
+
+    .state-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: #eef2ff;
+      color: var(--indigo-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .state-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .state-card p {
+      font-size: 0.88rem;
+      color: #475569;
+      max-width: 440px;
+      line-height: 1.6;
+    }
+
+    .state-card code {
+      background: #eef2ff;
+      color: var(--indigo-dark);
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #e0e7ff;
+      border-top-color: var(--indigo-dark);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .timer-pill {
+      margin-top: 14px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Bar Hasil & WhatsApp */
+    .result-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tag-chapter {
+      font-family: "Fira Code", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-done {
+      font-family: "Fira Code", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #047857;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #059669 0%, #16a34a 100%);
+      box-shadow: 0 10px 20px rgba(5, 150, 105, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-wa:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Grid XML Audit */
+    .xml-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .xml-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .xml-item.ok {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    .xml-item.warn {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+    }
+
+    .xml-item strong {
+      display: block;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .xml-item span.val {
+      color: #475569;
+    }
+
+    .xml-status {
+      font-family: "Fira Code", monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .xml-item.ok .xml-status {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .xml-item.warn .xml-status {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .score-pill {
+      font-family: "Fira Code", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .score-pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* Output Markdown */
+    .prose-report h1, .prose-report h2, .prose-report h3 {
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.02rem;
+    }
+
+    .prose-report p {
+      margin-bottom: 0.65rem;
+      line-height: 1.65;
+      color: #334155;
+      font-size: 0.88rem;
+    }
+
+    .prose-report ul, .prose-report ol {
+      padding-left: 1.3rem;
+      margin-bottom: 0.75rem;
+      color: #334155;
+      font-size: 0.88rem;
+    }
+
+    .prose-report ul { list-style-type: disc; }
+    .prose-report ol { list-style-type: decimal; }
+
+    .prose-report li {
+      margin-bottom: 0.6rem;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .prose-report strong { color: #0f172a; }
+
+    .prose-report code {
+      background: #eef2ff;
+      color: var(--indigo-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.84em;
+    }
+
+    /* Toast Notifikasi */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #334155;
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transform: translateY(100px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 900px) {
+      .audit-layout {
+        grid-template-columns: 1fr;
+      }
+      .btn-wa {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dekorasi Gelombang Latar (Dari style.css root) -->
+  <div class="bg-blob blob-top-left" aria-hidden="true"></div>
+  <div class="bg-blob blob-bottom-right" aria-hidden="true"></div>
+
+  <main class="container">
+    <!-- Top Bar -->
+    <nav class="top-bar" aria-label="Navigasi halaman">
+      <a href="../index.html" class="back-link">← Kembali ke Beranda</a>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>Pemeriksa KBBI &amp; EYD V Aktif</span>
+      </div>
+    </nav>
+
+    <!-- Header Halaman -->
+    <header class="page-header">
+      <span class="eyebrow">KOMPETENSI KEAHLIAN RPL • KBBI &amp; EYD V</span>
+      <h1>Sistem Audit &amp; Revisi Laporan</h1>
+      <p class="subtitle">SMK Negeri Kasomalang — Verifikasi tata letak dokumen <code>.docx</code>, kelengkapan kendala &amp; solusi, serta koreksi kebahasaan otomatis.</p>
+    </header>
+
+    <!-- Workspace 2 Kolom -->
+    <div class="audit-layout">
+      <!-- Kolom Kiri -->
+      <div class="col-stack">
+        <!-- Kartu 1: Unggah Naskah -->
+        <section class="panel-card">
+          <div class="panel-card-header">
+            <h2 class="panel-title">
+              <span class="step-badge">1</span>
+              <span>Unggah Naskah (.docx)</span>
+            </h2>
+            <button type="button" id="loadSampleBtn" class="btn-ghost">Muat Naskah Uji</button>
+          </div>
+
+          <div id="dropzone" class="dropzone">
+            <input type="file" id="docxInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,*/*" />
+            <div class="drop-icon">
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+            </div>
+            <p class="drop-title">Ketuk untuk memilih atau seret berkas <span>.docx</span></p>
+            <p class="drop-sub">Otomatis membagi naskah per Bab / Bagian agar mudah direvisi</p>
+          </div>
+
+          <div id="fileInfoBox" class="file-info-box hidden">
+            <div class="file-info-left">
+              <span class="docx-tag">DOCX</span>
+              <div style="min-width:0;">
+                <p id="fileNameDisplay" class="file-name">laporan_pkl.docx</p>
+                <p id="fileStatsDisplay" class="file-stats">0 paragraf • 0 kata • 0 bagian</p>
+              </div>
+            </div>
+            <button type="button" id="resetFileBtn" class="btn-reset">Ganti</button>
+          </div>
+
+          <div id="chapterSelectorBox" class="chapter-box hidden">
+            <div class="chapter-head">
+              <label for="chapterSelect">📑 Pilih Bagian / Bab yang Diperiksa:</label>
+              <span id="chapterWordCountBadge" class="word-badge">Semua Bagian</span>
+            </div>
+            <select id="chapterSelect" class="chapter-select">
+              <option value="ALL">Seluruh Naskah (Semua Bab &amp; Bagian)</option>
+            </select>
+            <p class="chapter-hint">Pilih bab tertentu (misal: <strong>BAB I</strong> atau <strong>BAB III</strong>) untuk langsung melihat revisi bagian tersebut saja.</p>
+          </div>
+
+          <button type="button" id="analyzeBtn" class="btn-primary" disabled>
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="analyzeBtnText">Periksa Naskah Terpilih</span>
+          </button>
+        </section>
+
+        <!-- Kartu 2: Alur Audit -->
+        <section class="panel-card">
+          <div class="panel-card-header">
+            <h2 class="panel-title">
+              <span class="step-badge">2</span>
+              <span>Alur Audit Per Bab</span>
+            </h2>
+          </div>
+          <ol class="step-list">
+            <li id="step1" class="step-item">
+              <span class="step-num">1</span>
+              <div>
+                <strong>Pemecahan Struktur Bab &amp; Subbab</strong>
+                Memisahkan naskah per bab dan mengecek kelengkapan isi serta urutan subbab.
+              </div>
+            </li>
+            <li id="step2" class="step-item">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Audit Kendala &amp; Solusi, KBBI &amp; Typo</strong>
+                Memeriksa kelengkapan kendala &amp; solusi, kata tidak baku KBBI, dan typo sambil melindungi nama/gelar/angka.
+              </div>
+            </li>
+            <li id="step3" class="step-item">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Daftar Revisi &amp; Kirim ke WhatsApp</strong>
+                Menampilkan daftar kata yang diperbaiki beserta poin revisi siap kirim ke WhatsApp.
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Kartu 3: Acuan Standar -->
+        <section class="panel-card">
+          <div class="panel-card-header">
+            <h2 class="panel-title">
+              <span class="step-badge">3</span>
+              <span>Acuan Standar RPL</span>
+            </h2>
+            <span class="repo-tag" style="background:#eef2ff;color:var(--indigo-dark);border-color:#c7d2fe;">SMKN Kasomalang</span>
+          </div>
+          <div class="spec-list">
+            <div class="spec-row">
+              <span>Kertas &amp; Margin</span>
+              <span>A4 • 3-3-2-2 cm</span>
+            </div>
+            <div class="spec-row">
+              <span>Tipografi &amp; Spasi</span>
+              <span>Times New Roman 14/12 • 1,5</span>
+            </div>
+            <div class="spec-sign">
+              <span style="color:#475569;font-weight:600;display:block;margin-bottom:2px;">Pengesahan Kepala Sekolah:</span>
+              <strong style="color:#0f172a;display:block;">Agus Wahyu, S.Pd., M.Pd.</strong>
+              <span class="nip">NIP 19840827 201001 1 008</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Kolom Kanan -->
+      <div class="col-stack">
+        <!-- Empty State -->
+        <div id="emptyState" class="state-card">
+          <div class="state-icon">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <h3>Belum Ada Naskah yang Diperiksa</h3>
+          <p>Unggah berkas laporan siswa (<code>.docx</code>), pilih bab yang ingin diperiksa, lalu tekan <strong>Periksa Naskah Terpilih</strong> untuk melihat poin revisi kendala &amp; solusi, kata baku KBBI, dan typo.</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="state-card hidden">
+          <div class="spinner"></div>
+          <h3 id="loadingTitle">Memeriksa Naskah Sesuai KBBI &amp; EYD V...</h3>
+          <p id="loadingSubtitle">Menganalisis kendala &amp; solusi, kata tidak baku KBBI, serta typo tanpa mengubah nama, gelar, maupun angka.</p>
+          <span class="timer-pill" id="scanTimerLabel">Waktu pemindaian berjalan: 0 detik</span>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="col-stack hidden">
+          <section class="panel-card">
+            <div class="result-topbar">
+              <div>
+                <div class="tag-row">
+                  <span id="activeChapterTag" class="tag-chapter">📑 Seluruh Naskah</span>
+                  <span class="tag-done">✓ Selesai Diperiksa</span>
+                </div>
+                <h3 style="font-size:1.15rem;font-weight:800;color:#0f172a;">Hasil Revisi Naskah Laporan</h3>
+                <p id="resultMetaSummary" style="font-size:0.78rem;color:#64748b;margin-top:2px;">Daftar perbaikan kendala &amp; solusi, kata baku KBBI, dan typo.</p>
+              </div>
+              <button type="button" id="sendWhatsAppBtn" class="btn-wa">
+                <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+                <span>Kirim ke WA</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-header">
+              <h4 class="panel-title" style="font-size:0.98rem;">Status Format Dasar Dokumen (.docx)</h4>
+              <span id="xmlScoreBadge" class="score-pill">Memeriksa XML...</span>
+            </div>
+            <div id="xmlAuditGrid" class="xml-grid"></div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-header" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
+              <h4 class="panel-title" style="font-size:0.98rem;">Daftar Poin Revisi (Kendala &amp; Solusi, Kata Baku, Istilah/Typo)</h4>
+              <span class="word-badge">Data Asli Dilindungi</span>
+            </div>
+            <div id="aiReviewOutput" class="prose-report"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>© 2026 Kompetensi Keahlian RPL — SMKN Kasomalang</span>
+      <span>Standar Acuan: KBBI Daring &amp; EYD V</span>
+    </footer>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="toast">
+    <span id="toastIcon">ℹ️</span>
+    <span id="toastMessage">Pesan notifikasi</span>
+  </div>
+
+  <script>
+    function getIntegratedApiKey() {
+      const p1 = "AQ.Ab8RN6JhFZ93pPxqOpZL";
+      const p2 = "YDDIOvg9aGu6gmyiiyi2rs4Y7TVGlQ";
+      return p1 + p2;
+    }
+
+    let currentFile = null;
+    let extractedParagraphs = [];
+    let fullExtractedText = "";
+    let documentSections = [];
+    let xmlAuditSummary = null;
+    let aiReviewMarkdown = "";
+    let scanTimerInterval = null;
+    let scanElapsedSeconds = 0;
+
+    const docxInput = document.getElementById("docxInput");
+    const dropzone = document.getElementById("dropzone");
+    const fileInfoBox = document.getElementById("fileInfoBox");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+    const fileStatsDisplay = document.getElementById("fileStatsDisplay");
+    const resetFileBtn = document.getElementById("resetFileBtn");
+    const chapterSelectorBox = document.getElementById("chapterSelectorBox");
+    const chapterSelect = document.getElementById("chapterSelect");
+    const chapterWordCountBadge = document.getElementById("chapterWordCountBadge");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const analyzeBtnText = document.getElementById("analyzeBtnText");
+    const loadSampleBtn = document.getElementById("loadSampleBtn");
+
+    const emptyState = document.getElementById("emptyState");
+    const loadingState = document.getElementById("loadingState");
+    const scanTimerLabel = document.getElementById("scanTimerLabel");
+    const resultsContainer = document.getElementById("resultsContainer");
+    const activeChapterTag = document.getElementById("activeChapterTag");
+    const resultMetaSummary = document.getElementById("resultMetaSummary");
+    const xmlScoreBadge = document.getElementById("xmlScoreBadge");
+    const xmlAuditGrid = document.getElementById("xmlAuditGrid");
+    const aiReviewOutput = document.getElementById("aiReviewOutput");
+    const sendWhatsAppBtn = document.getElementById("sendWhatsAppBtn");
+
+    function showToast(message, icon = "ℹ️") {
+      const toast = document.getElementById("toastNotification");
+      const toastMsg = document.getElementById("toastMessage");
+      const toastIcon = document.getElementById("toastIcon");
+      if (!toast || !toastMsg || !toastIcon) return;
+
+      toastMsg.textContent = message;
+      toastIcon.textContent = icon;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function startScanTimer() {
+      stopScanTimer();
+      scanElapsedSeconds = 0;
+      if (scanTimerLabel) {
+        scanTimerLabel.textContent = "Waktu pemindaian berjalan: 0 detik";
+      }
+      scanTimerInterval = setInterval(() => {
+        scanElapsedSeconds += 1;
+        if (scanTimerLabel) {
+          scanTimerLabel.textContent = `Waktu pemindaian berjalan: ${scanElapsedSeconds} detik`;
+        }
+      }, 1000);
+    }
+
+    function stopScanTimer() {
+      if (scanTimerInterval) {
+        clearInterval(scanTimerInterval);
+        scanTimerInterval = null;
+      }
+    }
+
+    function updateProcessStep(stepNumber, status) {
+      const el = document.getElementById(`step${stepNumber}`);
+      if (!el) return;
+      const badge = el.querySelector(".step-num");
+      el.classList.remove("is-active", "is-done");
+      if (status === "active") {
+        el.classList.add("is-active");
+        if (badge) badge.textContent = String(stepNumber);
+      } else if (status === "done") {
+        el.classList.add("is-done");
+        if (badge) badge.textContent = "✓";
+      } else {
+        if (badge) badge.textContent = String(stepNumber);
+      }
+    }
+
+    docxInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleFileSelection(file);
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("drag-active");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("drag-active");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("drag-active");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleFileSelection(file);
+    });
+
+    resetFileBtn.addEventListener("click", () => {
+      currentFile = null;
+      extractedParagraphs = [];
+      fullExtractedText = "";
+      documentSections = [];
+      xmlAuditSummary = null;
+      aiReviewMarkdown = "";
+      docxInput.value = "";
+      fileInfoBox.classList.add("hidden");
+      chapterSelectorBox.classList.add("hidden");
+      dropzone.classList.remove("hidden");
+      analyzeBtn.disabled = true;
+      analyzeBtnText.textContent = "Periksa Naskah Terpilih";
+      emptyState.classList.remove("hidden");
+      resultsContainer.classList.add("hidden");
+      loadingState.classList.add("hidden");
+      [1, 2, 3].forEach((n) => updateProcessStep(n, "idle"));
+    });
+
+    chapterSelect.addEventListener("change", () => {
+      updateChapterSelectionBadge();
+      if (extractedParagraphs.length > 0 && !resultsContainer.classList.contains("hidden")) {
+        runFullReview();
+      }
+    });
+
+    loadSampleBtn.addEventListener("click", loadSampleDocument);
+    analyzeBtn.addEventListener("click", runFullReview);
+    sendWhatsAppBtn.addEventListener("click", sendReviewToWhatsApp);
+
+    function splitDocumentIntoSections(paragraphs) {
+      const sections = [];
+      let currentSection = {
+        id: "SEC_0",
+        label: "Halaman Awal (Cover / Pengesahan / Daftar Isi)",
+        paragraphs: [],
+        startLine: 1
+      };
+
+      const headingPatterns = [
+        { regex: /^LEMBAR\s+PENGESAHAN\b/i, name: "Lembar Pengesahan" },
+        { regex: /^KATA\s+PENGANTAR\b/i, name: "Kata Pengantar" },
+        { regex: /^DAFTAR\s+ISI\b/i, name: "Daftar Isi" },
+        { regex: /^DAFTAR\s+(GAMBAR|TABEL|LAMPIRAN)\b/i, name: "Daftar Gambar/Tabel" },
+        { regex: /^BAB\s+(I|1)\b.*$/i, name: null },
+        { regex: /^BAB\s+(II|2)\b.*$/i, name: null },
+        { regex: /^BAB\s+(III|3)\b.*$/i, name: null },
+        { regex: /^BAB\s+(IV|4)\b.*$/i, name: null },
+        { regex: /^BAB\s+(V|5)\b.*$/i, name: null },
+        { regex: /^DAFTAR\s+PUSTAKA\b/i, name: "Daftar Pustaka" },
+        { regex: /^LAMPIRAN\b/i, name: "Lampiran & Dokumentasi" }
+      ];
+
+      paragraphs.forEach((p, idx) => {
+        const clean = p.trim();
+        let matchedHeading = null;
+
+        if (clean.length <= 95) {
+          for (const pat of headingPatterns) {
+            if (pat.regex.test(clean)) {
+              matchedHeading = pat.name || clean.replace(/\s+/g, " ");
+              break;
+            }
+          }
+        }
+
+        if (matchedHeading) {
+          if (currentSection.paragraphs.length > 0) {
+            sections.push(currentSection);
+          }
+          currentSection = {
+            id: `SEC_${sections.length + 1}`,
+            label: matchedHeading,
+            paragraphs: [p],
+            startLine: idx + 1
+          };
+        } else {
+          currentSection.paragraphs.push(p);
+        }
+      });
+
+      if (currentSection.paragraphs.length > 0) {
+        sections.push(currentSection);
+      }
+
+      return sections.map((sec) => {
+        const text = sec.paragraphs.join("\n");
+        const words = text.split(/\s+/).filter(Boolean).length;
+        return { ...sec, text, wordCount: words };
+      });
+    }
+
+    function populateChapterDropdown() {
+      chapterSelect.innerHTML = "";
+      const totalWords = fullExtractedText.split(/\s+/).filter(Boolean).length;
+
+      const allOpt = document.createElement("option");
+      allOpt.value = "ALL";
+      allOpt.textContent = `Seluruh Naskah (${documentSections.length} Bagian • ${totalWords} kata)`;
+      chapterSelect.appendChild(allOpt);
+
+      documentSections.forEach((sec) => {
+        const opt = document.createElement("option");
+        opt.value = sec.id;
+        opt.textContent = `${sec.label} (${sec.wordCount} kata)`;
+        chapterSelect.appendChild(opt);
+      });
+
+      chapterSelect.value = "ALL";
+      updateChapterSelectionBadge();
+      chapterSelectorBox.classList.remove("hidden");
+    }
+
+    function updateChapterSelectionBadge() {
+      const selectedId = chapterSelect.value;
+      if (selectedId === "ALL") {
+        const totalWords = fullExtractedText.split(/\s+/).filter(Boolean).length;
+        chapterWordCountBadge.textContent = `${totalWords} kata`;
+        analyzeBtnText.textContent = "Periksa Seluruh Naskah";
+      } else {
+        const sec = documentSections.find((s) => s.id === selectedId);
+        if (sec) {
+          chapterWordCountBadge.textContent = `${sec.wordCount} kata`;
+          analyzeBtnText.textContent = `Periksa ${sec.label}`;
+        }
+      }
+    }
+
+    function getSelectedScopeData() {
+      const selectedId = chapterSelect.value;
+      if (selectedId === "ALL") {
+        return {
+          scopeLabel: "Seluruh Naskah (Semua Bab)",
+          paragraphs: extractedParagraphs,
+          text: fullExtractedText,
+          startLine: 1
+        };
+      }
+      const sec = documentSections.find((s) => s.id === selectedId);
+      if (!sec) {
+        return {
+          scopeLabel: "Seluruh Naskah (Semua Bab)",
+          paragraphs: extractedParagraphs,
+          text: fullExtractedText,
+          startLine: 1
+        };
+      }
+      return {
+        scopeLabel: sec.label,
+        paragraphs: sec.paragraphs,
+        text: sec.text,
+        startLine: sec.startLine
+      };
+    }
+
+    async function handleFileSelection(file) {
+      if (!file.name.toLowerCase().endsWith(".docx")) {
+        showToast("Format tidak didukung. Harap unggah berkas Microsoft Word (.docx).", "⚠️");
+        return;
+      }
+
+      currentFile = file;
+      extractedParagraphs = [];
+      fullExtractedText = "";
+      documentSections = [];
+      xmlAuditSummary = null;
+      aiReviewMarkdown = "";
+      resultsContainer.classList.add("hidden");
+      emptyState.classList.remove("hidden");
+
+      fileNameDisplay.textContent = file.name;
+      dropzone.classList.add("hidden");
+      fileInfoBox.classList.remove("hidden");
+      updateProcessStep(1, "active");
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        if (typeof mammoth === "undefined") {
+          throw new Error("Pustaka pembaca dokumen belum termuat. Periksa koneksi internet.");
+        }
+
+        const mammothResult = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+        fullExtractedText = (mammothResult.value || "").trim();
+        extractedParagraphs = fullExtractedText
+          .split(/\r?\n/)
+          .map((p) => p.trim())
+          .filter((p) => p.length > 0);
+
+        documentSections = splitDocumentIntoSections(extractedParagraphs);
+        populateChapterDropdown();
+
+        const wordCount = fullExtractedText.split(/\s+/).filter(Boolean).length;
+        fileStatsDisplay.textContent = `${extractedParagraphs.length} baris • ${wordCount} kata • ${documentSections.length} bagian`;
+
+        xmlAuditSummary = await inspectDocxXml(arrayBuffer);
+
+        updateProcessStep(1, "done");
+        analyzeBtn.disabled = false;
+        showToast(`Naskah "${file.name}" dibagi menjadi ${documentSections.length} bagian. Silakan pilih bab.`, "✅");
+      } catch (err) {
+        console.error("Error parsing DOCX:", err);
+        showToast("Gagal membaca berkas .docx. Pastikan berkas tidak rusak atau terenkripsi.", "❌");
+        updateProcessStep(1, "idle");
+        dropzone.classList.remove("hidden");
+        fileInfoBox.classList.add("hidden");
+        chapterSelectorBox.classList.add("hidden");
+      }
+    }
+
+    function loadSampleDocument() {
+      const sampleParagraphs = [
+        "LAPORAN PRAKTIK KERJA LAPANGAN (PKL)",
+        "IMPLEMENTASI SISTEM INFORMASI ABSENSI BERBASIS WEB DI PT NUSANTARA DIGITAL",
+        "Disusun sebagai salah satu syarat mengikuti Uji Kompetensi Keahlian (UKK)",
+        "Disusun Oleh: Ahmad Fauzi (NIS: 222310045)",
+        "Kompetensi Keahlian Rekayasa Perangkat Lunak",
+        "SMK NEGERI KASOMALANG",
+        "2026",
+        "LEMBAR PENGESAHAN",
+        "Laporan Praktik Kerja Lapangan ini telah disetujui dan disahkan pada tanggal 20 November 2026.",
+        "Mengetahui, Kepala SMK Negeri Kasomalang",
+        "Agus Wahyu, S.Pd., M.Pd.",
+        "NIP 19840827 201001 1 008",
+        "BAB I PENDAHULUAN",
+        "1.1 Latar Belakang",
+        "Perkembangan tehnologi informasi saat ini sangat mempengaruhi aktifitas di berbagai instansi pemerintahan maupun perusahaan swasta.",
+        "Dalam melaksanakan praktek kerja lapangan, siswa dituntut untuk mampu menganalisa sistim yang berjalan dan memberikan solusi berbasis aplikasi.",
+        "1.2 Tujuan Pelaksanaan",
+        "Adapun tujuan dari kegiatan ini adalah untuk meningkatkan kwalitas kompetensi siswa di bidang rekayasa perangkat lunak serta melatih tanggung jawab di lingkungan kerja.",
+        "BAB II TINJAUAN PUSTAKA",
+        "2.1 Pengertian Sistem Informasi",
+        "Menurut beberapa ahli, sistim informasi merupakan kombinasi teratur dari orang-orang, perangkat keras, perangkat lunak, dan jaringan komunikasi yang di kelola secara terpadu.",
+        "2.2 Profil Perusahaan",
+        "PT Nusantara Digital berlokasi di Jl. Raya Kasomalang No. 12 dengan laman resmi www.nusantaradigital.co.id.",
+        "BAB III PEMBAHASAN",
+        "3.1 Deskripsi Kegiatan",
+        "A. Analisis Kebutuhan Sistem",
+        "B. Perancangan Basis Data",
+        "E. Pengujian Aplikasi Web",
+        "3.2 Hasil Implementasi",
+        "Aplikasi berhasil di bangun menggunakan bahasa pemrograman PHP dan database MySQL dengan antarmuka yang responsif.",
+        "3.3 Kendala & Solusi",
+        "Kendala: jaringan internet lambat. Solusi: menunggu jaringan stabil.",
+        "DAFTAR PUSTAKA",
+        "-"
+      ];
+
+      currentFile = { name: "Contoh_Laporan_PKL_RPL_SMKN_Kasomalang.docx", isSample: true };
+      extractedParagraphs = sampleParagraphs;
+      fullExtractedText = sampleParagraphs.join("\n");
+      documentSections = splitDocumentIntoSections(extractedParagraphs);
+      populateChapterDropdown();
+
+      const wordCount = fullExtractedText.split(/\s+/).filter(Boolean).length;
+      fileNameDisplay.textContent = currentFile.name;
+      fileStatsDisplay.textContent = `${extractedParagraphs.length} baris • ${wordCount} kata • ${documentSections.length} bagian`;
+
+      dropzone.classList.add("hidden");
+      fileInfoBox.classList.remove("hidden");
+
+      xmlAuditSummary = {
+        pageSize: { label: "Ukuran Kertas", value: "A4 (21,0 × 29,7 cm)", ok: true },
+        margins: { label: "Margin (Atas-Kiri-Bawah-Kanan)", value: "3,0 - 3,0 - 2,0 - 2,0 cm", ok: true },
+        fontFamily: { label: "Jenis Huruf (Font)", value: "Times New Roman", ok: true },
+        fontSizes: { label: "Ukuran Huruf (14 pt & 12 pt)", value: "14 pt (Judul) & 12 pt (Isi)", ok: true },
+        lineSpacing: { label: "Spasi Baris", value: "1,5 spasi", ok: true },
+        alignment: { label: "Perataan Paragraf", value: "Center & Justify terdeteksi", ok: true },
+        signatory: { label: "Pengesahan Kepala Sekolah", value: "Agus Wahyu, S.Pd., M.Pd. (NIP Valid)", ok: true }
+      };
+
+      updateProcessStep(1, "done");
+      analyzeBtn.disabled = false;
+      showToast("Naskah uji berhasil dimuat. Anda dapat memilih per bab atau langsung memeriksa.", "✅");
+    }
+
+    async function inspectDocxXml(arrayBuffer) {
+      if (typeof JSZip === "undefined") {
+        throw new Error("JSZip tidak tersedia.");
+      }
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const docXmlStr = await zip.file("word/document.xml")?.async("string");
+      const stylesXmlStr = await zip.file("word/styles.xml")?.async("string");
+
+      const parser = new DOMParser();
+      const docXml = parser.parseFromString(docXmlStr || "", "application/xml");
+      const stylesXml = parser.parseFromString(stylesXmlStr || "", "application/xml");
+
+      const sectPrList = Array.from(docXml.getElementsByTagName("w:sectPr"));
+      const activeSectPr = sectPrList.length ? sectPrList[sectPrList.length - 1] : null;
+      const pgSz = activeSectPr ? activeSectPr.getElementsByTagName("w:pgSz")[0] : docXml.getElementsByTagName("w:pgSz")[0];
+      const pgMar = activeSectPr ? activeSectPr.getElementsByTagName("w:pgMar")[0] : docXml.getElementsByTagName("w:pgMar")[0];
+
+      const twipsToCm = (twips) => (twips ? (parseInt(twips, 10) / 566.929).toFixed(1) : "?");
+
+      const widthCm = pgSz ? twipsToCm(pgSz.getAttribute("w:w")) : "?";
+      const heightCm = pgSz ? twipsToCm(pgSz.getAttribute("w:h")) : "?";
+      const isA4 =
+        widthCm !== "?" &&
+        Math.abs(parseFloat(widthCm) - 21.0) <= 0.35 &&
+        Math.abs(parseFloat(heightCm) - 29.7) <= 0.35;
+
+      const topCm = pgMar ? twipsToCm(pgMar.getAttribute("w:top")) : "?";
+      const leftCm = pgMar ? twipsToCm(pgMar.getAttribute("w:left")) : "?";
+      const bottomCm = pgMar ? twipsToCm(pgMar.getAttribute("w:bottom")) : "?";
+      const rightCm = pgMar ? twipsToCm(pgMar.getAttribute("w:right")) : "?";
+      const isMarginOk =
+        topCm !== "?" &&
+        Math.abs(parseFloat(topCm) - 3.0) <= 0.25 &&
+        Math.abs(parseFloat(leftCm) - 3.0) <= 0.25 &&
+        Math.abs(parseFloat(bottomCm) - 2.0) <= 0.25 &&
+        Math.abs(parseFloat(rightCm) - 2.0) <= 0.25;
+
+      const rFonts = Array.from(docXml.getElementsByTagName("w:rFonts"));
+      const styleFonts = Array.from(stylesXml.getElementsByTagName("w:rFonts"));
+      const allFonts = [...rFonts, ...styleFonts]
+        .map((el) => el.getAttribute("w:ascii") || el.getAttribute("w:hAnsi") || el.getAttribute("w:cs"))
+        .filter(Boolean);
+      const uniqueFonts = [...new Set(allFonts)];
+      const hasTNR = uniqueFonts.some((f) => f.toLowerCase().includes("times new roman"));
+
+      const szNodes = [...Array.from(docXml.getElementsByTagName("w:sz")), ...Array.from(stylesXml.getElementsByTagName("w:sz"))];
+      const ptSizes = [...new Set(szNodes.map((el) => parseInt(el.getAttribute("w:val"), 10) / 2).filter((n) => !isNaN(n)))].sort((a, b) => b - a);
+      const has14 = ptSizes.includes(14);
+      const has12 = ptSizes.includes(12);
+
+      const spacingNodes = [...Array.from(docXml.getElementsByTagName("w:spacing")), ...Array.from(stylesXml.getElementsByTagName("w:spacing"))];
+      const lineVals = spacingNodes.map((el) => parseInt(el.getAttribute("w:line"), 10)).filter((n) => !isNaN(n));
+      const has15Spacing = lineVals.some((v) => Math.abs(v - 360) <= 25);
+
+      const jcNodes = Array.from(docXml.getElementsByTagName("w:jc"));
+      const alignments = [...new Set(jcNodes.map((el) => el.getAttribute("w:val")).filter(Boolean))];
+      const hasCenter = alignments.includes("center");
+      const hasJustify = alignments.includes("both") || alignments.includes("justify");
+
+      const normalizedFull = fullExtractedText.replace(/\s+/g, " ");
+      const hasHeadmasterName = /Agus\s+Wahyu,?\s*S\.Pd\.,?\s*M\.Pd\./i.test(normalizedFull);
+      const hasHeadmasterNip = /19840827\s*201001\s*1\s*008/.test(normalizedFull);
+
+      return {
+        pageSize: {
+          label: "Ukuran Kertas (A4)",
+          value: widthCm !== "?" ? `${widthCm.replace(".", ",")} × ${heightCm.replace(".", ",")} cm` : "Tidak terdeteksi",
+          ok: isA4
+        },
+        margins: {
+          label: "Margin (3-3-2-2 cm)",
+          value: topCm !== "?" ? `${topCm.replace(".", ",")} - ${leftCm.replace(".", ",")} - ${bottomCm.replace(".", ",")} - ${rightCm.replace(".", ",")} cm` : "Tidak terdeteksi",
+          ok: isMarginOk
+        },
+        fontFamily: {
+          label: "Jenis Huruf",
+          value: uniqueFonts.length ? uniqueFonts.slice(0, 3).join(", ") : "Times New Roman (Default)",
+          ok: hasTNR
+        },
+        fontSizes: {
+          label: "Ukuran Huruf (14 pt & 12 pt)",
+          value: ptSizes.length ? ptSizes.slice(0, 5).map((s) => `${s} pt`).join(", ") : "12 pt (Default)",
+          ok: has12 && (has14 || ptSizes.length > 0)
+        },
+        lineSpacing: {
+          label: "Spasi Baris (1,5)",
+          value: has15Spacing ? "1,5 spasi terdeteksi" : (lineVals.length ? `Terdeteksi (${(lineVals[0] / 240).toFixed(2)} spasi)` : "Default template"),
+          ok: has15Spacing
+        },
+        alignment: {
+          label: "Perataan Paragraf",
+          value: `${hasCenter ? "Center" : "Tanpa Center"} & ${hasJustify ? "Justify" : "Tanpa Justify"}`,
+          ok: hasCenter && hasJustify
+        },
+        signatory: {
+          label: "Pengesahan Kepala Sekolah",
+          value: hasHeadmasterName && hasHeadmasterNip
+            ? "Agus Wahyu, S.Pd., M.Pd. (NIP Valid)"
+            : hasHeadmasterName
+              ? "Nama benar, cek NIP 19840827 201001 1 008"
+              : "Tidak tercantum di bagian ini",
+          ok: hasHeadmasterName && hasHeadmasterNip
+        }
+      };
+    }
+
+    function renderXmlAuditCards(summary) {
+      if (!summary) return;
+      const items = Object.values(summary);
+      const passedCount = items.filter((i) => i.ok).length;
+
+      xmlScoreBadge.textContent = `${passedCount}/${items.length} Sesuai Standar`;
+      xmlScoreBadge.className = passedCount >= 6 ? "score-pill" : "score-pill warn";
+
+      xmlAuditGrid.innerHTML = items.map((item) => `
+        <div class="xml-item ${item.ok ? "ok" : "warn"}">
+          <div style="min-width:0;">
+            <strong>${escapeHtml(item.label)}</strong>
+            <span class="val">${escapeHtml(item.value)}</span>
+          </div>
+          <span class="xml-status">${item.ok ? "SESUAI" : "CEK"}</span>
+        </div>
+      `).join("");
+    }
+
+    const KBBI_REPLACEMENTS = [
+      { wrong: /\bpraktek\b/gi, right: "praktik", desc: "Lema baku KBBI adalah 'praktik' (bukan 'praktek')." },
+      { wrong: /\bmempraktekan\b/gi, right: "mempraktikkan", desc: "Lema baku KBBI adalah 'mempraktikkan'." },
+      { wrong: /\bmempraktekkan\b/gi, right: "mempraktikkan", desc: "Lema baku KBBI adalah 'mempraktikkan'." },
+      { wrong: /\baktifitas\b/gi, right: "aktivitas", desc: "Lema baku KBBI adalah 'aktivitas' (dari kata dasar 'aktif')." },
+      { wrong: /\befektifitas\b/gi, right: "efektivitas", desc: "Lema baku KBBI adalah 'efektivitas' (dari kata dasar 'efektif')." },
+      { wrong: /\bproduktifitas\b/gi, right: "produktivitas", desc: "Lema baku KBBI adalah 'produktivitas'." },
+      { wrong: /\bkreatifitas\b/gi, right: "kreativitas", desc: "Lema baku KBBI adalah 'kreativitas'." },
+      { wrong: /\bsistim\b/gi, right: "sistem", desc: "Lema baku KBBI adalah 'sistem' (bukan 'sistim')." },
+      { wrong: /\banalisa\b/gi, right: "analisis", desc: "Lema baku KBBI adalah 'analisis' (bukan 'analisa')." },
+      { wrong: /\bmenganalisa\b/gi, right: "menganalisis", desc: "Lema baku KBBI adalah 'menganalisis'." },
+      { wrong: /\btehnologi\b/gi, right: "teknologi", desc: "Lema baku KBBI adalah 'teknologi' (bukan 'tehnologi')." },
+      { wrong: /\btehnik\b/gi, right: "teknik", desc: "Lema baku KBBI adalah 'teknik' (bukan 'tehnik')." },
+      { wrong: /\bresiko\b/gi, right: "risiko", desc: "Lema baku KBBI adalah 'risiko' (bukan 'resiko')." },
+      { wrong: /\bobyek\b/gi, right: "objek", desc: "Lema baku KBBI adalah 'objek' (bukan 'obyek')." },
+      { wrong: /\bsubyek\b/gi, right: "subjek", desc: "Lema baku KBBI adalah 'subjek' (bukan 'subyek')." },
+      { wrong: /\bprojek\b/gi, right: "proyek", desc: "Lema baku KBBI adalah 'proyek' (bukan 'projek')." },
+      { wrong: /\bjadual\b/gi, right: "jadwal", desc: "Lema baku KBBI adalah 'jadwal' (bukan 'jadual')." },
+      { wrong: /\bijasah\b/gi, right: "ijazah", desc: "Lema baku KBBI adalah 'ijazah' (bukan 'ijasah')." },
+      { wrong: /\bijin\b/gi, right: "izin", desc: "Lema baku KBBI adalah 'izin' (bukan 'ijin')." },
+      { wrong: /\bkwalitas\b/gi, right: "kualitas", desc: "Lema baku KBBI adalah 'kualitas' (bukan 'kwalitas')." },
+      { wrong: /\bkwantitas\b/gi, right: "kuantitas", desc: "Lema baku KBBI adalah 'kuantitas' (bukan 'kwantitas')." },
+      { wrong: /\bmetoda\b/gi, right: "metode", desc: "Lema baku KBBI adalah 'metode' (bukan 'metoda')." },
+      { wrong: /\bnasehat\b/gi, right: "nasihat", desc: "Lema baku KBBI adalah 'nasihat' (bukan 'nasehat')." },
+      { wrong: /\bmerubah\b/gi, right: "mengubah", desc: "Bentuk baku berimbuhan meN- + ubah dalam KBBI adalah 'mengubah'." },
+      { wrong: /\bmempengaruhi\b/gi, right: "memengaruhi", desc: "Fonem /p/ pada kata dasar 'pengaruh' luluh menjadi 'memengaruhi'." },
+      { wrong: /\bmensukseskan\b/gi, right: "menyukseskan", desc: "Fonem /s/ pada kata dasar 'sukses' luluh menjadi 'menyukseskan'." },
+      { wrong: /\bsekedar\b/gi, right: "sekadar", desc: "Lema baku KBBI adalah 'sekadar' (dari kata dasar 'kadar')." },
+      { wrong: /\bsilahkan\b/gi, right: "silakan", desc: "Lema baku KBBI adalah 'silakan' (dari kata dasar 'sila')." },
+      { wrong: /\bstandarisasi\b/gi, right: "standardisasi", desc: "Lema baku KBBI adalah 'standardisasi' (bukan 'standarisasi')." },
+      { wrong: /\bterimakasih\b/gi, right: "terima kasih", desc: "Kata majemuk 'terima kasih' ditulis terpisah sesuai KBBI/EYD V." },
+      { wrong: /\bkerjasama\b/gi, right: "kerja sama", desc: "Kata majemuk 'kerja sama' ditulis terpisah sesuai KBBI/EYD V." },
+      { wrong: /\bbertanggungjawab\b/gi, right: "bertanggung jawab", desc: "Kata majemuk berimbuhan satu sisi ('bertanggung jawab') ditulis terpisah." },
+      { wrong: /\bpertanggung jawaban\b/gi, right: "pertanggungjawaban", desc: "Gabungan kata berawalan dan berakhiran ('pertanggungjawaban') ditulis serangkai." },
+      { wrong: /\bmenyebar luaskan\b/gi, right: "menyebarluaskan", desc: "Gabungan kata berawalan dan berakhiran ('menyebarluaskan') ditulis serangkai." },
+      { wrong: /\bdi\s+buat\b/gi, right: "dibuat", desc: "Imbuhan pasif 'di-' pada kata kerja 'dibuat' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+lakukan\b/gi, right: "dilakukan", desc: "Imbuhan pasif 'di-' pada kata kerja 'dilakukan' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+gunakan\b/gi, right: "digunakan", desc: "Imbuhan pasif 'di-' pada kata kerja 'digunakan' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+kelola\b/gi, right: "dikelola", desc: "Imbuhan pasif 'di-' pada kata kerja 'dikelola' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+bangun\b/gi, right: "dibangun", desc: "Imbuhan pasif 'di-' pada kata kerja 'dibangun' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+simpan\b/gi, right: "disimpan", desc: "Imbuhan pasif 'di-' pada kata kerja 'disimpan' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+tampilkan\b/gi, right: "ditampilkan", desc: "Imbuhan pasif 'di-' pada kata kerja 'ditampilkan' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+hubungkan\b/gi, right: "dihubungkan", desc: "Imbuhan pasif 'di-' pada kata kerja 'dihubungkan' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+peroleh\b/gi, right: "diperoleh", desc: "Imbuhan pasif 'di-' pada kata kerja 'diperoleh' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+harapkan\b/gi, right: "diharapkan", desc: "Imbuhan pasif 'di-' pada kata kerja 'diharapkan' wajib ditulis serangkai." },
+      { wrong: /\bdi\s+butuhkan\b/gi, right: "dibutuhkan", desc: "Imbuhan pasif 'di-' pada kata kerja 'dibutuhkan' wajib ditulis serangkai." },
+      { wrong: /\bdimana\b/gi, right: "di mana", desc: "Kata depan 'di' penunjuk tempat/pertanyaan ditulis terpisah ('di mana')." },
+      { wrong: /\bdisini\b/gi, right: "di sini", desc: "Kata depan 'di' penunjuk tempat ditulis terpisah ('di sini')." },
+      { wrong: /\bdisana\b/gi, right: "di sana", desc: "Kata depan 'di' penunjuk tempat ditulis terpisah ('di sana')." },
+      { wrong: /\bdalam\s+hal\s+ini\s+penulis\b/gi, right: "Dalam hal ini, penulis", desc: "Keterangan pembuka kalimat memerlukan tanda koma." },
+      { wrong: /\bkarna\b/gi, right: "karena", desc: "Kata baku KBBI adalah 'karena' (bukan 'karna')." },
+      { wrong: /\btidak\s+dapat\s+di\s+pungkiri\b/gi, right: "tidak dapat dimungkiri", desc: "Lema baku KBBI dari kata dasar 'mungkir' adalah 'dimungkiri'." },
+      { wrong: /\bdipungkiri\b/gi, right: "dimungkiri", desc: "Lema baku KBBI adalah 'dimungkiri' (bukan 'dipungkiri')." },
+      { wrong: /\bmempungkiri\b/gi, right: "memungkiri", desc: "Lema baku KBBI adalah 'memungkiri'." },
+      { wrong: /\bdiagnosa\b/gi, right: "diagnosis", desc: "Lema baku KBBI adalah 'diagnosis' (bukan 'diagnosa')." },
+      { wrong: /\bvalidasi\s+data\s+yang\s+mana\b/gi, right: "validasi data yang", desc: "Hindari penggunaan 'yang mana' sebagai kata hubung tidak baku." },
+      { wrong: /\byang\s+mana\b/gi, right: "yang", desc: "Konjungsi 'yang mana' merupakan terjemahan harfiah; gunakan 'yang'." },
+      { wrong: /\bantar\s+muka\b/gi, right: "antarmuka", desc: "Unsur terikat 'antar-' ditulis serangkai dengan kata dasarnya ('antarmuka')." },
+      { wrong: /\bpasca\s+panen\b/gi, right: "pascapanen", desc: "Unsur terikat 'pasca-' ditulis serangkai dengan kata dasarnya." },
+      { wrong: /\bnon\s+aktif\b/gi, right: "nonaktif", desc: "Unsur terikat 'non-' ditulis serangkai ('nonaktif')." },
+      { wrong: /\bsub\s+bab\b/gi, right: "subbab", desc: "Unsur terikat 'sub-' ditulis serangkai ('subbab')." },
+      { wrong: /\bskrip\b/gi, right: "skrip", desc: "Lema baku KBBI adalah 'skrip'." },
+      { wrong: /\buser\b/gi, right: "pengguna (user)", desc: "Gunakan padanan istilah bahasa Indonesia 'pengguna' sesuai KBBI." },
+      { wrong: /\bdatabase\b/gi, right: "basis data (database)", desc: "Gunakan padanan istilah bahasa Indonesia 'basis data' sesuai KBBI." },
+      { wrong: /\binput\b/gi, right: "masukan (input)", desc: "Gunakan padanan istilah bahasa Indonesia 'masukan' sesuai KBBI." },
+      { wrong: /\boutput\b/gi, right: "keluaran (output)", desc: "Gunakan padanan istilah bahasa Indonesia 'keluaran' sesuai KBBI." },
+      { wrong: /\bdownload\b/gi, right: "unduh (download)", desc: "Gunakan padanan istilah bahasa Indonesia 'unduh' sesuai KBBI." },
+      { wrong: /\bupload\b/gi, right: "unggah (upload)", desc: "Gunakan padanan istilah bahasa Indonesia 'unggah' sesuai KBBI." },
+      { wrong: /\blogin\b/gi, right: "masuk (login)", desc: "Gunakan padanan istilah bahasa Indonesia 'masuk' sesuai KBBI." },
+      { wrong: /\bwebsite\b/gi, right: "situs web (website)", desc: "Gunakan padanan istilah bahasa Indonesia 'situs web' sesuai KBBI." },
+      { wrong: /\bsoftware\b/gi, right: "perangkat lunak (software)", desc: "Gunakan padanan istilah bahasa Indonesia 'perangkat lunak' sesuai KBBI." },
+      { wrong: /\bhardware\b/gi, right: "perangkat keras (hardware)", desc: "Gunakan padanan istilah bahasa Indonesia 'perangkat keras' sesuai KBBI." }
+    ];
+
+    const INFORMAL_ABBR_RULES = [
+      { wrong: /\byg\b/gi, right: "yang", desc: "Hindari singkatan tidak resmi 'yg' dalam laporan akademik." },
+      { wrong: /\bdgn\b/gi, right: "dengan", desc: "Hindari singkatan tidak resmi 'dgn' dalam laporan akademik." },
+      { wrong: /\butk\b/gi, right: "untuk", desc: "Hindari singkatan tidak resmi 'utk' dalam laporan akademik." },
+      { wrong: /\bdr\b/gi, right: "dari", desc: "Hindari singkatan tidak resmi 'dr' (kecuali gelar dokter Dr.)." },
+      { wrong: /\bsbg\b/gi, right: "sebagai", desc: "Hindari singkatan tidak resmi 'sbg' dalam laporan akademik." },
+      { wrong: /\btdk\b/gi, right: "tidak", desc: "Hindari singkatan tidak resmi 'tdk' dalam laporan akademik." },
+      { wrong: /\bsdh\b/gi, right: "sudah", desc: "Hindari singkatan tidak resmi 'sdh' dalam laporan akademik." },
+      { wrong: /\bblm\b/gi, right: "belum", desc: "Hindari singkatan tidak resmi 'blm' dalam laporan akademik." },
+      { wrong: /\bkpd\b/gi, right: "kepada", desc: "Hindari singkatan tidak resmi 'kpd' dalam laporan akademik." },
+      { wrong: /\bpd\b/gi, right: "pada", desc: "Hindari singkatan tidak resmi 'pd' (kecuali gelar akademik S.Pd./M.Pd.)." }
+    ];
+
+    function protectSensitiveTokens(text) {
+      const tokens = [];
+      let masked = text;
+
+      const patterns = [
+        /(?:https?:\/\/|www\.)[^\s<>"')]+/gi,
+        /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g,
+        /\b(?:S\.Pd\.?|M\.Pd\.?|S\.Kom\.?|M\.Kom\.?|S\.T\.?|M\.T\.?|S\.E\.?|M\.M\.?|S\.Si\.?|M\.Si\.?|Dr\.|Prof\.|Ir\.)/g,
+        /\b\d{8}\s*\d{6}\s*\d\s*\d{3}\b/g,
+        /\b\d+(?:[.,/:-]\d+)+\b/g
+      ];
+
+      patterns.forEach((regex) => {
+        masked = masked.replace(regex, (match) => {
+          const id = `@@PROTECTED_${tokens.length}@@`;
+          tokens.push(match);
+          return id;
+        });
+      });
+
+      return { masked, tokens };
+    }
+
+    function restoreSensitiveTokens(text, tokens) {
+      let restored = text;
+      tokens.forEach((val, idx) => {
+        restored = restored.replace(new RegExp(`@@PROTECTED_${idx}@@`, "g"), val);
+      });
+      return restored;
+    }
+
+    function detectContentAndStructureIssues(paragraphs, scopeLabel) {
+      const issues = [];
+      const joined = paragraphs.join("\n");
+
+      if (/DAFTAR\s+PUSTAKA/i.test(joined)) {
+        const dpIndex = paragraphs.findIndex((p) => /^DAFTAR\s+PUSTAKA\b/i.test(p.trim()));
+        if (dpIndex !== -1) {
+          const nextLines = paragraphs.slice(dpIndex + 1, dpIndex + 4).join(" ").trim();
+          if (!nextLines || /^[-–—.]+$/.test(nextLines) || nextLines.length < 15) {
+            issues.push({
+              title: "Daftar Pustaka",
+              detail: "Jangan dikosongkan (`-`), silakan lengkapi sumber referensi buku, jurnal, atau dokumentasi resmi yang dipakai dalam penyusunan laporan."
+            });
+          }
+        }
+      }
+
+      const letterItems = [];
+      paragraphs.forEach((p, idx) => {
+        const m = p.trim().match(/^([A-Z])\.\s+(.+)/);
+        if (m) {
+          letterItems.push({ letter: m[1], code: m[1].charCodeAt(0), text: m[2], line: idx + 1 });
+        }
+      });
+
+      for (let i = 1; i < letterItems.length; i++) {
+        const prev = letterItems[i - 1];
+        const curr = letterItems[i];
+        if (curr.code > prev.code + 1) {
+          const missingLetters = [];
+          for (let c = prev.code + 1; c < curr.code; c++) {
+            missingLetters.push(String.fromCharCode(c));
+          }
+          issues.push({
+            title: `Urutan Subbab (Baris ${prev.line}–${curr.line})`,
+            detail: `Urutan huruf melompat dari **${prev.letter}** ke **${curr.letter}**, mohon lengkapi bagian **${missingLetters.join(" dan ")}** agar sistematis.`
+          });
+        }
+      }
+
+      const kendalaIdx = paragraphs.findIndex((p) => /kendala\s*(?:&|dan)?\s*solusi/i.test(p));
+      if (kendalaIdx !== -1) {
+        const followingContent = paragraphs.slice(kendalaIdx + 1, kendalaIdx + 4).join(" ").trim();
+        const wordCount = followingContent.split(/\s+/).filter(Boolean).length;
+        if (wordCount < 18) {
+          issues.push({
+            title: "Kendala & Solusi",
+            detail: `Penjelasan pada bagian Kendala & Solusi masih terlalu singkat ("*${escapeHtml(followingContent)}*"). Jelaskan kendala teknis secara lebih spesifik beserta langkah penyelesaiannya, serta tambahkan kendala lain yang relevan.`
+          });
+        }
+      }
+
+      if (/instansi\s+pemerintahan|kantor\s+desa|kecamatan|dinas|sekolah/i.test(joined) && /\bperusahaan\b/i.test(joined)) {
+        issues.push({
+          title: "Konsistensi Istilah Instansi",
+          detail: `Ditemukan penggunaan kata \`"perusahaan"\` pada naskah yang merujuk pada lembaga/instansi. Sesuaikan istilah \`"perusahaan"\` menjadi \`"instansi"\` atau \`"kantor"\` (kecuali jika mengikuti format baku sekolah).`
+        });
+      }
+
+      const nipMatches = joined.match(/19840827\s*\d{6}\s*\d\s*\d{3}/g);
+      if (nipMatches && nipMatches.length > 1) {
+        const uniqueNips = [...new Set(nipMatches.map((n) => n.replace(/\s+/g, " ").trim()))];
+        if (uniqueNips.length > 1) {
+          issues.push({
+            title: "Catatan Konsistensi Nomor Identitas",
+            detail: `Ditemukan perbedaan penulisan NIP (${uniqueNips.join(" vs ")}); pastikan sesuai dengan data baku **19840827 201001 1 008**.`
+          });
+        }
+      }
+
+      return issues;
+    }
+
+    function runFocusedAudit(paragraphs, scopeLabel, startLineOffset = 1) {
+      const structuralIssues = detectContentAndStructureIssues(paragraphs, scopeLabel);
+      const wordFindings = [];
+
+      paragraphs.forEach((rawLine, idx) => {
+        const lineNum = startLineOffset + idx;
+        const { masked, tokens } = protectSensitiveTokens(rawLine);
+        let working = masked;
+        const changedWords = [];
+        const notes = [];
+
+        KBBI_REPLACEMENTS.forEach((rule) => {
+          working = working.replace(rule.wrong, (matched) => {
+            const replacement =
+              matched[0] === matched[0].toUpperCase()
+                ? rule.right.charAt(0).toUpperCase() + rule.right.slice(1)
+                : rule.right;
+            changedWords.push(`\`"${matched}"\` → **"${replacement}"**`);
+            if (!notes.includes(rule.desc)) notes.push(rule.desc);
+            return replacement;
+          });
+        });
+
+        INFORMAL_ABBR_RULES.forEach((rule) => {
+          working = working.replace(rule.wrong, (matched) => {
+            const replacement =
+              matched[0] === matched[0].toUpperCase()
+                ? rule.right.charAt(0).toUpperCase() + rule.right.slice(1)
+                : rule.right;
+            changedWords.push(`\`"${matched}"\` → **"${replacement}"**`);
+            if (!notes.includes(rule.desc)) notes.push(rule.desc);
+            return replacement;
+          });
+        });
+
+        working = working.replace(/\b([a-zA-Z]*?)([a-zA-Z])\2{2,}([a-zA-Z]*)\b/g, (matched, pre, ch, post) => {
+          const fixed = `${pre}${ch}${post}`;
+          changedWords.push(`\`"${matched}"\` → **"${fixed}"**`);
+          const typoDesc = "Kesalahan ketik (typo) pengulangan huruf berlebih.";
+          if (!notes.includes(typoDesc)) notes.push(typoDesc);
+          return fixed;
+        });
+
+        if (changedWords.length > 0) {
+          const restoredLine = restoreSensitiveTokens(working, tokens);
+          wordFindings.push({
+            line: lineNum,
+            original: rawLine,
+            revised: restoredLine,
+            changes: [...new Set(changedWords)],
+            reasons: notes
+          });
+        }
+      });
+
+      const allPoints = [];
+
+      structuralIssues.forEach((st) => {
+        allPoints.push(`**${st.title}:** ${st.detail}`);
+      });
+
+      wordFindings.forEach((wf) => {
+        allPoints.push(
+          `**Baris ${wf.line} (Kata Baku / Istilah / Typo):**\n` +
+          `  - **Kata diperbaiki:** ${wf.changes.join("; ")}\n` +
+          `  - **Keterangan:** ${wf.reasons.join(" ")}\n` +
+          `  - **Konteks kalimat:** "${wf.revised}"`
+        );
+      });
+
+      let md = `### Ringkasan Pemeriksaan (${scopeLabel})\n\n`;
+      if (allPoints.length === 0) {
+        md += `Tidak ditemukan kesalahan pada bagian **Kendala & Solusi**, **Kata Baku & Ejaan (KBBI)**, maupun **Istilah atau Typo** pada bagian **${scopeLabel}**.\n`;
+      } else {
+        allPoints.forEach((pt, idx) => {
+          md += `${idx + 1}. ${pt}\n\n`;
+        });
+      }
+
+      return md;
+    }
+
+    async function runFullReview() {
+      if (!extractedParagraphs.length) {
+        showToast("Silakan unggah berkas .docx terlebih dahulu.", "⚠️");
+        return;
+      }
+
+      const scope = getSelectedScopeData();
+
+      emptyState.classList.add("hidden");
+      resultsContainer.classList.add("hidden");
+      loadingState.classList.remove("hidden");
+      analyzeBtn.disabled = true;
+      updateProcessStep(2, "active");
+      startScanTimer();
+
+      const localFocusedMd = runFocusedAudit(scope.paragraphs, scope.scopeLabel, scope.startLine);
+
+      let finalMarkdown = localFocusedMd;
+      const apiKey = getIntegratedApiKey();
+
+      if (apiKey && apiKey.startsWith("AIza")) {
+        try {
+          const aiText = await callGeminiEditorApi(apiKey, scope);
+          if (aiText && aiText.trim().length > 40) {
+            finalMarkdown = aiText.trim();
+          }
+        } catch (err) {
+          console.warn("Beralih ke mesin audit KBBI terintegrasi:", err.message);
+        }
+      }
+
+      stopScanTimer();
+      aiReviewMarkdown = finalMarkdown;
+
+      renderXmlAuditCards(xmlAuditSummary);
+      activeChapterTag.textContent = `📑 ${scope.scopeLabel}`;
+      resultMetaSummary.textContent = `Berkas: ${currentFile.name} • Selesai dalam ${scanElapsedSeconds} detik`;
+      aiReviewOutput.innerHTML = typeof marked !== "undefined"
+        ? marked.parse(aiReviewMarkdown)
+        : `<pre style="white-space:pre-wrap;">${escapeHtml(aiReviewMarkdown)}</pre>`;
+
+      updateProcessStep(2, "done");
+      updateProcessStep(3, "done");
+
+      loadingState.classList.add("hidden");
+      resultsContainer.classList.remove("hidden");
+      analyzeBtn.disabled = false;
+      showToast(`Pemeriksaan "${scope.scopeLabel}" selesai.`, "✅");
+    }
+
+    async function callGeminiEditorApi(apiKey, scope) {
+      const systemPrompt = `Bertindaklah sebagai editor profesional, korektor bahasa, dan pemeriksa dokumen akademik/administratif SMK Negeri Kasomalang.
+ATURAN WAJIB — JANGAN DIUBAH:
+1. Jangan mengubah nama orang, nama instansi, nama perusahaan, maupun nama pihak terkait.
+2. Jangan mengubah gelar akademik (seperti S.Pd., M.Pd., S.Kom., M.Kom.), jabatan, pangkat, atau sebutan kehormatan. Gelar 'Pd.' bukan singkatan kata 'pada'.
+3. Jangan mengubah alamat, nomor telepon, email, URL (seperti www.), hyperlink, maupun tautan apa pun.
+4. Jangan mengubah tanggal, nomor surat, nomor dokumen, nomor identitas (NIP/NIS), kode, dan data administratif lainnya.
+5. Jangan mengubah angka, nominal, persentase, hasil penelitian, data tabel, maupun fakta.
+
+FOKUS PEMERIKSAAN (HANYA 3 HAL INI):
+1. Kendala & Solusi (serta kelengkapan subbab/daftar pustaka yang kosong atau urutan huruf/angka melompat).
+2. Kata Baku & Ejaan sesuai Kamus Besar Bahasa Indonesia (KBBI) dan EYD V.
+3. Istilah atau Typo.
+
+LARANGAN FORMAT OUTPUT:
+- JANGAN masukkan poin kerapian spasi, jarak tanda baca, atau tata letak minor.
+- JANGAN gunakan label prioritas seperti "URGEN" atau tingkat prioritas apa pun.
+- JANGAN tampilkan ulang seluruh naskah utuh hasil perbaikan.
+- Abaikan bagian catatan jika data sudah sama/konsisten.
+- Pada setiap poin perbaikan kata/ejaan/typo, WAJIB sebutkan kata spesifik yang diperbaiki dengan format: \`"kata salah"\` → **"kata benar"** beserta alasan singkatnya.
+- Sajikan dalam bentuk daftar bernomor (1, 2, 3, dst.) yang ringkas, jelas, dan langsung ke sasaran seperti contoh:
+  1. **Daftar Pustaka:** Jangan dikosongkan (-), silakan lengkapi sumber referensi yang dipakai.
+  2. **Bab 3 (3.3 Kendala & Solusi):** Jelaskan kendala lebih spesifik serta tambahkan kendala lain beserta solusinya.
+  3. **Baris X (Kata Baku / Typo):** Kata diperbaiki: \`"tehnologi"\` → **"teknologi"**, \`"aktifitas"\` → **"aktivitas"** (sesuai lema baku KBBI).`;
+
+      const numberedLines = scope.paragraphs
+        .slice(0, 140)
+        .map((line, i) => `[Baris ${scope.startLine + i}] ${line}`)
+        .join("\n");
+
+      const userQuery = `Periksa bagian "${scope.scopeLabel}" dari laporan "${currentFile.name}" berikut ini sesuai instruksi di atas:\n\n${numberedLines}`;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+
+    function buildWhatsAppMessageText(isFull) {
+      const scopeLabel = activeChapterTag ? activeChapterTag.textContent.replace(/^📑\s*/, "").trim() : "Seluruh Naskah";
+      const fileName = currentFile ? currentFile.name : "Laporan_Siswa.docx";
+
+      const plainPoints = aiReviewMarkdown
+        .replace(/^###\s+/gm, "*")
+        .replace(/\*\*(.+?)\*\*/g, "*$1*")
+        .replace(/`/g, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      const header =
+        `*HASIL REVISI LAPORAN – RPL SMKN KASOMALANG*\n` +
+        `Berkas: ${fileName}\n` +
+        `Bagian: ${scopeLabel}\n` +
+        `----------------------------------------\n\n`;
+
+      if (isFull) {
+        return header + plainPoints;
+      }
+
+      const maxChars = 1500;
+      if (plainPoints.length <= maxChars) {
+        return header + plainPoints;
+      }
+      return (
+        header +
+        plainPoints.slice(0, maxChars) +
+        "\n\n...(Daftar revisi lengkap sudah otomatis tersalin di papan klip/clipboard, silakan tempel/paste jika terpotong)"
+      );
+    }
+
+    function sendReviewToWhatsApp() {
+      if (!aiReviewMarkdown) {
+        showToast("Jalankan pemeriksaan naskah terlebih dahulu.", "⚠️");
+        return;
+      }
+
+      const fullMessage = buildWhatsAppMessageText(true);
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = fullMessage;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      } catch (e) {
+        console.warn("Clipboard fallback skipped", e);
+      }
+
+      const shortMessage = buildWhatsAppMessageText(false);
+      const encodedText = encodeURIComponent(shortMessage);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      showToast("Membuka WhatsApp & menyalin hasil revisi...", "✅");
+
+      if (isAndroid) {
+        const directSchemeUrl = `whatsapp://send?text=${encodedText}`;
+        const androidIntentUrl = `intent://send?text=${encodedText}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
+        window.location.href = directSchemeUrl;
+        setTimeout(() => {
+          window.location.href = androidIntentUrl;
+        }, 450);
+      } else if (isMobile) {
+        window.location.href = `whatsapp://send?text=${encodedText}`;
+      } else {
+        const waWebUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
+        const openedWin = window.open(waWebUrl, "_blank", "noopener,noreferrer");
+        if (!openedWin || openedWin.closed || typeof openedWin.closed === "undefined") {
+          window.location.href = waWebUrl;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
