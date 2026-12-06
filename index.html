@@ -3,51 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Direktori PKL — RPL SMKN Kasomalang</title>
+  <title>Portal RPL — Rekayasa Perangkat Lunak | SMKN Kasomalang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../style.css" />
+  <link rel="stylesheet" href="./style.css" />
   <style>
-    .sub-nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.9rem;
-      background: rgba(15, 36, 86, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 9px 18px;
-      border-radius: 999px;
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-    .back-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-      transform: translateX(-3px);
-    }
-    .sub-hero {
-      margin-bottom: 32px;
-    }
-    .sub-hero h1 {
-      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 12px;
-    }
     .rpl-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 18px;
+      margin-top: 16px;
     }
     .rpl-card {
       display: flex;
@@ -72,6 +38,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .rpl-num {
       font-family: "Fira Code", monospace;
@@ -117,54 +84,82 @@
   <div class="bg-blob blob-bottom-right" aria-hidden="true"></div>
 
   <main class="container">
-    <nav class="sub-nav" aria-label="Navigasi direktori">
-      <a href="../../index.html" class="back-btn">← Kembali ke Beranda Utama</a>
-      <span class="repo-tag" id="repo-info">Memuat folder...</span>
-    </nav>
+    <section class="hero">
+      <div class="illustration" aria-hidden="true">
+        <div class="deco-bars">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="deco-gear gear-1">⚙</div>
+        <div class="deco-gear gear-2">⚙</div>
+        <div class="deco-plus">+</div>
+        <div class="deco-ring ring-1"></div>
+        <div class="deco-ring ring-2"></div>
 
-    <header class="sub-hero">
-      <span class="eyebrow">DIREKTORI KHUSUS • RPL SMKN KASOMALANG</span>
-      <h1 id="judul-folder">Praktik Kerja Lapangan (PKL)</h1>
-      <p class="subtitle">Daftar dokumen, panduan, dan halaman layanan yang tersimpan di dalam subfolder ini.</p>
-    </header>
+        <div class="leaf leaf-purple-left"></div>
+        <div class="leaf leaf-teal-left"></div>
+        <div class="leaf leaf-teal-right"></div>
+
+        <div class="device-card">
+          <div class="device-notch">
+            <span class="notch-bar"></span>
+            <span class="notch-dot"></span>
+          </div>
+          <div class="code-lines">
+            <span class="line w-70"></span>
+            <span class="line w-90"></span>
+            <span class="line w-55"></span>
+            <span class="line w-80"></span>
+          </div>
+          <div class="connected-pill">CONNECTED</div>
+        </div>
+
+        <div class="floating-badge badge-code">&lt;/&gt;</div>
+        <div class="floating-badge badge-html">HTML</div>
+        <div class="floating-badge badge-css">CSS</div>
+
+        <div class="dashed-line line-top"></div>
+        <div class="dashed-line line-bottom"></div>
+      </div>
+
+      <div class="hero-content">
+        <span class="eyebrow">KONSENTRASI KEAHLIAN • RPL</span>
+        <h1>Rekayasa Perangkat Lunak — SMKN Kasomalang</h1>
+        <p class="subtitle">Pusat informasi, modul pembelajaran, dokumentasi proyek, dan layanan digital RPL yang terhubung langsung ke folder <code>direktori/</code>.</p>
+      </div>
+    </section>
 
     <section class="modules-section">
       <div class="section-header">
         <div>
-          <h2>Daftar Isi Folder</h2>
-          <p class="section-desc">Otomatis membaca seluruh halaman <code>.html</code> dan subfolder di lokasi ini.</p>
+          <h2>Direktori Halaman, Modul &amp; Layanan RPL</h2>
+          <p class="section-desc">Setiap file <code>.html</code> atau subfolder baru di <code>direktori/</code> otomatis muncul sebagai kartu tautan.</p>
         </div>
         <div class="header-tools">
-          <input type="search" id="cari-modul" class="search-input" placeholder="Cari di folder ini..." aria-label="Cari di folder ini" />
+          <span class="repo-tag" id="repo-info">Memuat repository...</span>
+          <input type="search" id="cari-modul" class="search-input" placeholder="Cari halaman..." aria-label="Cari halaman" />
         </div>
       </div>
 
       <div id="daftar-link" class="module-grid rpl-grid">
-        <div class="status-box">Sedang memuat daftar halaman...</div>
+        <div class="status-box">Sedang memuat daftar halaman dari folder <code>direktori/</code>...</div>
       </div>
     </section>
 
     <footer class="site-footer">
       <span>Rekayasa Perangkat Lunak • SMKN Kasomalang</span>
-      <span>Sub-Direktori Otomatis</span>
+      <span>Auto-Sync Repository</span>
     </footer>
   </main>
 
   <script>
     const OWNER = "dbr-id";
     const REPO = "smkn";
-
-    // Otomatis mendeteksi path subfolder dari URL (misal: "direktori/pkl" atau "direktori/ukk")
-    const pathParts = window.location.pathname.split("/").filter(Boolean);
-    const idxDir = pathParts.indexOf("direktori");
-    const TARGET_DIR = idxDir !== -1
-      ? pathParts.slice(idxDir, idxDir + 2).join("/")
-      : "direktori/pkl";
+    const TARGET_DIR = "direktori";
 
     const JUDUL_KHUSUS = {
+      "galeri.html": "Galeri",
       "pkl": "PKL",
-      "ukk": "UKK",
-      "galeri.html": "Galeri"
+      "ukk": "UKK"
     };
 
     const container = document.getElementById("daftar-link");
@@ -185,6 +180,17 @@
         .replace(/^\d+[-_.\s]*/, "")
         .replace(/[-_]+/g, " ")
         .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function buatDeskripsi(namaFile, isDir) {
+      const bersih = namaFile.toLowerCase();
+      if (bersih.includes("galeri")) return "Dokumentasi kegiatan praktik, proyek siswa, dan publikasi visual jurusan.";
+      if (bersih.includes("pkl")) return "Informasi praktik kerja lapangan, jurnal, dan administrasi industri.";
+      if (bersih.includes("ukk")) return "Informasi uji kompetensi keahlian, kisi-kisi, dan agenda ujian praktik.";
+      if (bersih.includes("modul") || bersih.includes("materi")) return "Bahan ajar dan latihan praktik terstruktur untuk siswa RPL.";
+      return isDir
+        ? "Subfolder proyek atau aplikasi web mandiri di dalam direktori."
+        : "Halaman web interaktif yang dipublikasikan melalui repository.";
     }
 
     function renderGrid(filterText = "") {
@@ -228,7 +234,7 @@
         });
 
         if (!validItems.length) {
-          container.innerHTML = `<div class="status-box">Belum ada file <code>.html</code> lain di dalam folder <code>${TARGET_DIR}</code>.</div>`;
+          container.innerHTML = `<div class="status-box">Belum ada halaman di folder <code>${TARGET_DIR}</code>.</div>`;
           return;
         }
 
@@ -237,12 +243,10 @@
           return {
             nomor: String(idx + 1).padStart(2, "0"),
             judul: formatJudul(item.name),
-            href: isDir ? `./${item.name}/` : `./${item.name}`,
+            href: isDir ? `./${TARGET_DIR}/${item.name}/` : `./${TARGET_DIR}/${item.name}`,
             label: isDir ? "FOLDER" : "HALAMAN",
             isDir,
-            deskripsi: isDir
-              ? "Subfolder lanjutan di dalam direktori ini."
-              : "Dokumen atau halaman layanan web RPL."
+            deskripsi: buatDeskripsi(item.name, isDir)
           };
         });
 
