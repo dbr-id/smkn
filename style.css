@@ -34,6 +34,150 @@ code {
   border-radius: 6px;
 }
 
+/* --- NAVBAR SELARS TEMA --- */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(15, 36, 86, 0.45);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 26px rgba(10, 28, 70, 0.18);
+}
+
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+}
+
+.nav-code {
+  font-family: "Fira Code", monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--badge-ice);
+  color: var(--purple-dark);
+  padding: 4px 9px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(12, 42, 92, 0.2);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.nav-link.active {
+  background: #ffffff;
+  color: var(--indigo-dark);
+  box-shadow: 0 6px 16px rgba(12, 32, 74, 0.2);
+}
+
+/* --- DROPDOWN NAVBAR --- */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nav-caret {
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.nav-dropdown.open .nav-caret {
+  transform: rotate(180deg);
+}
+
+.nav-drop-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 215px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 16px;
+  padding: 8px;
+  border-top: 4px solid var(--indigo-dark);
+  box-shadow: 0 18px 36px rgba(12, 32, 74, 0.26);
+  z-index: 50;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-dropdown.open .nav-drop-menu {
+  display: flex;
+}
+
+.nav-drop-item {
+  color: #1e293b;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: 10px;
+  transition: background 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+}
+
+.nav-drop-item:hover {
+  background: #eef2ff;
+  color: var(--indigo-dark);
+  padding-left: 15px;
+}
+
+.nav-toggle {
+  display: none;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 1.15rem;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
 /* Bentuk Organik Latar Belakang */
 .bg-blob {
   position: fixed;
@@ -64,7 +208,7 @@ code {
   z-index: 1;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 48px 24px 56px;
+  padding: 40px 24px 56px;
 }
 
 /* --- HERO SECTION --- */
@@ -330,7 +474,7 @@ code {
   border-bottom: 2px dashed rgba(255, 255, 255, 0.85);
 }
 
-/* --- DAFTAR MODUL OTOMATIS --- */
+/* --- DAFTAR MODUL --- */
 .modules-section {
   background: rgba(15, 36, 86, 0.34);
   backdrop-filter: blur(14px);
@@ -510,5 +654,52 @@ code {
   .header-tools,
   .search-input {
     width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 10px;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .nav-inner {
+    flex-wrap: wrap;
+  }
+
+  .nav-drop-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .nav-drop-menu {
+    position: static;
+    box-shadow: none;
+    background: rgba(255, 255, 255, 0.14);
+    border-top: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-top: 6px;
+  }
+
+  .nav-drop-item {
+    color: #ffffff;
+  }
+
+  .nav-drop-item:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
   }
 }
