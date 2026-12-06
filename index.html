@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Pembelajaran Web — HTML & CSS</title>
+  <title>Portal RPL — Rekayasa Perangkat Lunak | SMKN Kasomalang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -58,19 +58,20 @@
       </div>
 
       <div class="hero-content">
-        <h1>Tutorial Cara Membuat Website dengan HTML dan CSS bagi Pemula</h1>
-        <p class="subtitle">Kumpulan modul dan latihan interaktif yang diperbarui secara bertahap langsung dari folder <code>direktori/</code>.</p>
+        <h1>Rekayasa Perangkat Lunak — SMKN Kasomalang</h1>
+        <p class="subtitle">Pusat informasi, modul pembelajaran, dokumentasi proyek, dan layanan digital Konsentrasi Keahlian RPL yang terhubung langsung ke folder <code>direktori/</code>.</p>
       </div>
     </section>
 
-    <!-- Daftar Halaman Otomatis dari Folder direktori/ -->
+    <!-- Daftar Halaman & Layanan Otomatis dari Folder direktori/ -->
     <section class="modules-section">
       <div class="section-header">
-        <h2>Daftar Materi &amp; Praktik</h2>
+        <h2>Direktori Halaman, Modul &amp; Layanan RPL</h2>
         <span class="repo-tag" id="repo-info">Memuat repository...</span>
       </div>
+      <p class="subtitle" style="margin-bottom: 20px;">Setiap halaman HTML atau subfolder yang ditambahkan ke <code>direktori/</code> akan tampil otomatis sebagai tautan aktif.</p>
       <div id="daftar-link" class="module-grid">
-        <div class="status-box">Sedang membaca daftar halaman dari folder <code>direktori/</code>...</div>
+        <div class="status-box">Sedang memuat daftar halaman dari folder <code>direktori/</code>...</div>
       </div>
     </section>
   </main>
@@ -109,7 +110,7 @@
         });
 
         if (!validItems.length) {
-          container.innerHTML = `<div class="status-box">Belum ada halaman di folder <code>${TARGET_DIR || "root"}</code>.</div>`;
+          container.innerHTML = `<div class="status-box">Belum ada halaman di folder <code>${TARGET_DIR || "root"}</code>. Tambahkan file <code>.html</code> atau subfolder baru untuk menampilkannya di sini.</div>`;
           return;
         }
 
@@ -118,7 +119,7 @@
             const href = item.type === "dir"
               ? `./${TARGET_DIR ? TARGET_DIR + "/" : ""}${item.name}/`
               : `./${TARGET_DIR ? TARGET_DIR + "/" : ""}${item.name}`;
-            const label = item.type === "dir" ? "FOLDER" : "HTML";
+            const label = item.type === "dir" ? "PORTAL / FOLDER" : "HALAMAN";
             const nomor = String(idx + 1).padStart(2, "0");
 
             return `
