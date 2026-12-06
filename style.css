@@ -1,0 +1,336 @@
+:root {
+  --bg-blue: #1877d2;
+  --bg-teal: #28b5a0;
+  --deep-blue: #1258a8;
+  --purple-dark: #4a2c82;
+  --purple-mid: #6d44b8;
+  --teal-bright: #00c4b4;
+  --badge-blue: #2389da;
+  --badge-ice: #c2e0ff;
+  --text-white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  min-height: 100vh;
+  color: var(--text-white);
+  background: linear-gradient(125deg, var(--bg-blue) 0%, #1c96c5 50%, var(--bg-teal) 100%);
+  position: relative;
+  overflow-x: hidden;
+}
+
+code {
+  font-family: "Fira Code", monospace;
+  font-size: 0.9em;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+/* Bentuk Organik Latar Belakang */
+.bg-blob {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.blob-top-left {
+  top: -120px;
+  left: -100px;
+  width: 520px;
+  height: 460px;
+  background: rgba(16, 86, 175, 0.45);
+  border-radius: 42% 58% 65% 35% / 45% 45% 55% 55%;
+}
+
+.blob-bottom-right {
+  bottom: -160px;
+  right: -120px;
+  width: 680px;
+  height: 440px;
+  background: rgba(17, 94, 168, 0.55);
+  border-radius: 65% 35% 25% 75% / 60% 40% 60% 40%;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+/* --- HERO SECTION --- */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 48px;
+  margin-bottom: 64px;
+}
+
+.hero-content h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+  margin-bottom: 16px;
+}
+
+.subtitle {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 500px;
+}
+
+/* --- ILUSTRASI KODE (KIRI) --- */
+.illustration {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 330px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Kartu Ponsel / Editor Ungu */
+.device-card {
+  position: relative;
+  z-index: 3;
+  width: 205px;
+  height: 255px;
+  background: linear-gradient(180deg, #5a349b 0%, var(--purple-dark) 100%);
+  border-radius: 16px;
+  padding: 20px 18px;
+  box-shadow: 0 22px 40px rgba(15, 35, 85, 0.32);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.device-notch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.notch-bar {
+  width: 44px;
+  height: 5px;
+  background: #ffffff;
+  border-radius: 99px;
+}
+
+.notch-dot {
+  width: 7px;
+  height: 7px;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.code-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0;
+  padding-left: 34px;
+}
+
+.code-lines .line {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(154, 123, 214, 0.65);
+}
+
+.w-70 { width: 70%; }
+.w-90 { width: 92%; }
+.w-55 { width: 55%; }
+.w-80 { width: 80%; }
+
+.connected-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: "Fira Code", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+/* Lencana Melayang (</>, HTML, CSS) */
+.floating-badge {
+  position: absolute;
+  z-index: 4;
+  font-family: "Fira Code", monospace;
+  font-weight: 700;
+  border-radius: 12px;
+  box-shadow: 0 12px 24px rgba(12, 42, 92, 0.25);
+  user-select: none;
+}
+
+.badge-code {
+  top: 78px;
+  left: 16px;
+  background: var(--badge-ice);
+  color: var(--purple-dark);
+  font-size: 1.5rem;
+  padding: 12px 24px;
+}
+
+.badge-html {
+  top: 138px;
+  right: 12px;
+  background: var(--badge-blue);
+  color: #ffffff;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  padding: 12px 22px;
+}
+
+.badge-css {
+  bottom: 68px;
+  left: 38px;
+  background: var(--teal-bright);
+  color: #ffffff;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  padding: 11px 24px;
+}
+
+/* Daun & Elemen Dekoratif */
+.leaf {
+  position: absolute;
+  z-index: 2;
+  border-radius: 80% 0 80% 0;
+}
+
+.leaf-teal-left {
+  bottom: 42px;
+  left: 14px;
+  width: 78px;
+  height: 115px;
+  background: #23d5b5;
+  transform: rotate(-28deg);
+}
+
+.leaf-purple-left {
+  bottom: 34px;
+  left: 0;
+  width: 68px;
+  height: 85px;
+  background: #8758c9;
+  transform: rotate(-55deg);
+}
+
+.leaf-teal-right {
+  bottom: 34px;
+  right: 36px;
+  width: 74px;
+  height: 105px;
+  background: #28ddb8;
+  border-radius: 0 80% 0 80%;
+  transform: rotate(24deg);
+}
+
+.deco-bars {
+  position: absolute;
+  top: 12px;
+  left: 36px;
+  display: flex;
+  gap: 6px;
+}
+
+.deco-bars span {
+  width: 6px;
+  height: 14px;
+  background: #ffffff;
+  transform: skewX(-22deg);
+  border-radius: 2px;
+}
+
+.deco-bars span:nth-child(1),
+.deco-bars span:nth-child(6) {
+  opacity: 0.35;
+}
+
+.deco-gear {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.gear-1 { top: 44px; left: 32px; font-size: 1.4rem; }
+.gear-2 { top: 8px; left: 132px; font-size: 1.1rem; }
+
+.deco-plus {
+  position: absolute;
+  top: 34px;
+  right: 38px;
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.deco-ring {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+}
+
+.ring-1 { width: 9px; height: 9px; top: 32px; left: 6px; }
+.ring-2 { width: 9px; height: 9px; top: 112px; right: 4px; }
+
+.dashed-line {
+  position: absolute;
+  z-index: 4;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.line-top {
+  top: 148px;
+  left: 72px;
+  width: 32px;
+  height: 22px;
+  border-top: 2px dashed rgba(255, 255, 255, 0.85);
+  border-left: 2px dashed rgba(255, 255, 255, 0.85);
+}
+
+.line-bottom {
+  bottom: 42px;
+  right: 76px;
+  width: 24px;
+  height: 68px;
+  border-right: 2px dashed rgba(255, 255, 255, 0.85);
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.85);
+}
+
+/* --- DAFTAR MODUL OTOMATIS --- */
+.modules-section {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 20px;
+  padding: 28px;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12
