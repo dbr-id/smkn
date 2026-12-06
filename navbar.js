@@ -11,14 +11,39 @@
   }
 
   const menus = [
-    { label: "Beranda", href: `${prefix}index.html`, match: "index.html" },
-    { label: "Galeri", href: `${prefix}direktori/galeri.html`, match: "galeri.html" },
-    { label: "PKL", href: `${prefix}direktori/pkl/`, match: "/pkl/" },
-    { label: "Revisi Laporan PKL", href: `${prefix}direktori/pkl/revisi_laporan.html`, match: "revisi_laporan.html" },
-    { label: "UKK", href: `${prefix}direktori/ukk/`, match: "/ukk/" }
+    {
+      type: "link",
+      label: "Beranda",
+      href: `${prefix}index.html`,
+      match: "index.html"
+    },
+    {
+      type: "link",
+      label: "Galeri",
+      href: `${prefix}direktori/galeri.html`,
+      match: "galeri.html"
+    },
+    {
+      type: "dropdown",
+      label: "PKL",
+      match: "/pkl/",
+      children: [
+        { label: "Direktori PKL", href: `${prefix}direktori/pkl/` },
+        { label: "Revisi Laporan PKL", href: `${prefix}direktori/pkl/revisi_laporan.html` }
+      ]
+    },
+    {
+      type: "dropdown",
+      label: "UKK",
+      match: "/ukk/",
+      children: [
+        { label: "Direktori UKK", href: `${prefix}direktori/ukk/` }
+      ]
+    }
   ];
 
   const isActive = (match) => {
+    if (!match) return false;
     if (match === "index.html") {
       return pathname.endsWith("/") || pathname.endsWith("/index.html");
     }
@@ -26,7 +51,27 @@
   };
 
   const navLinksHtml = menus
-    .map((item) => {
+    .map((item, idx) => {
+      if (item.type === "dropdown") {
+        const activeClass = isActive(item.match) ? " active" : "";
+        const dropId = `navDrop${idx}`;
+        const subItemsHtml = item.children
+          .map((child) => `<a href="${child.href}" class="nav-drop-item">${child.label}</a>`)
+          .join("");
+
+        return `
+          <div class="nav-dropdown${activeClass}" data-dropdown>
+            <button type="button" class="nav-link nav-drop-btn${activeClass}" aria-expanded="false" aria-controls="${dropId}">
+              <span>${item.label}</span>
+              <span class="nav-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="nav-drop-menu" id="${dropId}">
+              ${subItemsHtml}
+            </div>
+          </div>
+        `;
+      }
+
       const activeClass = isActive(item.match) ? " active" : "";
       return `<a href="${item.href}" class="nav-link${activeClass}">${item.label}</a>`;
     })
@@ -62,4 +107,34 @@
       navToggle.setAttribute("aria-expanded", String(isOpen));
     });
   }
+
+  const dropdowns = headerEl.querySelectorAll("[data-dropdown]");
+  dropdowns.forEach((drop) => {
+    const btn = drop.querySelector(".nav-drop-btn");
+    if (!btn) return;
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !drop.classList.contains("open");
+
+      dropdowns.forEach((other) => {
+        other.classList.remove("open");
+        const otherBtn = other.querySelector(".nav-drop-btn");
+        if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+      });
+
+      if (willOpen) {
+        drop.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  document.addEventListener("click", () => {
+    dropdowns.forEach((drop) => {
+      drop.classList.remove("open");
+      const btn = drop.querySelector(".nav-drop-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  });
 })();
