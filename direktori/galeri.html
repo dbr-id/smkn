@@ -9,36 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
   <style>
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 32px;
-    }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.92rem;
-      background: rgba(18, 88, 168, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 8px 16px;
-      border-radius: 99px;
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-
-    .back-link:hover {
-      background: rgba(255, 255, 255, 0.22);
-      transform: translateX(-2px);
-    }
-
     .gallery-header {
+      margin-top: 12px;
       margin-bottom: 28px;
     }
 
@@ -64,33 +36,36 @@
   </style>
 </head>
 <body>
-  <!-- Dekorasi Gelombang Latar -->
   <div class="bg-blob blob-top-left" aria-hidden="true"></div>
   <div class="bg-blob blob-bottom-right" aria-hidden="true"></div>
 
   <main class="container">
-    <nav class="top-bar" aria-label="Navigasi halaman">
-      <a href="../index.html" class="back-link">← Kembali ke Beranda</a>
-      <span class="repo-tag">RPL • SMKN KASOMALANG</span>
-    </nav>
-
     <header class="gallery-header">
+      <span class="eyebrow">GALERI KEGIATAN • RPL SMKN KASOMALANG</span>
       <h1>Galeri Kegiatan, Praktik &amp; Dokumentasi RPL</h1>
-      <p class="subtitle">Publikasi otomatis aktivitas laboratorium, proyek siswa, dan agenda program keahlian melalui feed Instagram.</p>
+      <p class="subtitle">Publikasi aktivitas laboratorium, proyek siswa, dan agenda program keahlian melalui feed Instagram.</p>
     </header>
 
     <section class="modules-section">
       <div class="section-header">
-        <h2>Feed Instagram Terbaru</h2>
-        <span class="repo-tag">Embed ID: 25734012</span>
+        <div>
+          <h2>Feed Instagram Terbaru</h2>
+          <p class="section-desc">Dokumentasi kegiatan dan karya siswa Rekayasa Perangkat Lunak.</p>
+        </div>
       </div>
 
       <div class="feed-panel">
         <div class="sk-instagram-feed" data-embed-id="25734012"></div>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <span>Rekayasa Perangkat Lunak • SMKN Kasomalang</span>
+      <span>Galeri Jurusan</span>
+    </footer>
   </main>
 
   <script src="https://widgets.sociablekit.com/instagram-feed/widget.js" defer></script>
+  <script src="../navbar.js"></script>
 </body>
 </html>
