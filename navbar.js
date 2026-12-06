@@ -1,7 +1,4 @@
 (() => {
-  const REPO_URL = "https://github.com/dbr-id/smkn";
-
-  // Hitung kedalaman folder relatif terhadap root repository
   const pathname = window.location.pathname;
   const dirIndex = pathname.indexOf("/direktori/");
 
@@ -9,9 +6,6 @@
   if (dirIndex !== -1) {
     const afterDir = pathname.slice(dirIndex + "/direktori/".length);
     const subSegments = afterDir.split("/").filter(Boolean);
-    // Contoh:
-    // - direktori/galeri.html -> subSegments = ["galeri.html"] (1 level di dalam direktori) -> "../"
-    // - direktori/pkl/revisi_laporan.html -> subSegments = ["pkl", "revisi_laporan.html"] (2 level) -> "../../"
     const levelsUp = subSegments.length > 0 ? subSegments.length : 1;
     prefix = "../".repeat(levelsUp);
   }
@@ -53,14 +47,10 @@
 
       <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
         ${navLinksHtml}
-        <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer" class="nav-link nav-repo">
-          Repo GitHub ↗
-        </a>
       </nav>
     </div>
   `;
 
-  // Sisipkan di paling atas <body>
   document.body.prepend(headerEl);
 
   const navToggle = headerEl.querySelector("#navToggle");
