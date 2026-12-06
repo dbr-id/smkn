@@ -2,7 +2,7 @@
   --bg-blue: #1877d2;
   --bg-teal: #28b5a0;
   --deep-blue: #1258a8;
-  --indigo-dark: #252b6b;
+  --indigo-dark: #3730a3;
   --purple-dark: #4a2c82;
   --purple-mid: #6d44b8;
   --teal-bright: #00c4b4;
@@ -456,27 +456,9 @@ code {
 }
 
 .card-body p {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   line-height: 1.5;
   color: #475569;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
-  font-size: 0.82rem;
-}
-
-.card-path {
-  font-family: "Fira Code", monospace;
-  color: #64748b;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 175px;
 }
 
 .card-arrow {
