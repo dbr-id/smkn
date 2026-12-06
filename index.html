@@ -77,11 +77,6 @@
       padding-top: 10px;
       border-top: 1px solid #e2e8f0;
     }
-    .sync-note {
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.82);
-      margin-top: 14px;
-    }
   </style>
 </head>
 <body>
@@ -129,109 +124,68 @@
       <div class="hero-content">
         <span class="eyebrow">KONSENTRASI KEAHLIAN • RPL</span>
         <h1>Rekayasa Perangkat Lunak — SMKN Kasomalang</h1>
-        <p class="subtitle">Pusat informasi, modul pembelajaran, dokumentasi proyek, dan layanan digital RPL yang terhubung langsung ke folder <code>direktori/</code>.</p>
+        <p class="subtitle">Pusat informasi, modul pembelajaran, dokumentasi proyek, dan layanan digital Konsentrasi Keahlian Rekayasa Perangkat Lunak.</p>
       </div>
     </section>
 
     <section class="modules-section">
       <div class="section-header">
         <div>
-          <h2>Direktori Halaman, Modul &amp; Layanan RPL</h2>
-          <p class="section-desc">Setiap file <code>.html</code> atau subfolder baru di <code>direktori/</code> otomatis muncul sebagai kartu tautan.</p>
+          <h2>Halaman, Modul &amp; Layanan RPL</h2>
+          <p class="section-desc">Pilih halaman atau modul yang tersedia untuk mengakses informasi dan layanan jurusan.</p>
         </div>
         <div class="header-tools">
-          <span class="repo-tag" id="repo-info">Memuat repository...</span>
           <input type="search" id="cari-modul" class="search-input" placeholder="Cari halaman..." aria-label="Cari halaman" />
         </div>
       </div>
 
-      <div id="daftar-link" class="module-grid rpl-grid">
-        <div class="status-box">Sedang memuat daftar halaman dari folder <code>direktori/</code>...</div>
-      </div>
-      <p class="sync-note" id="sync-status"></p>
+      <div id="daftar-link" class="module-grid rpl-grid"></div>
     </section>
 
     <footer class="site-footer">
       <span>Rekayasa Perangkat Lunak • SMKN Kasomalang</span>
-      <span>Auto-Sync Repository</span>
+      <span>Portal Jurusan</span>
     </footer>
   </main>
 
   <script>
-    const OWNER = "dbr-id";
-    const REPO = "smkn";
-    const TARGET_DIR = "direktori";
-    const CACHE_KEY = `rpl_dir_cache_${OWNER}_${REPO}_${TARGET_DIR}`;
-    const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 jam
-
-    // Daftar cadangan jika GitHub API sedang rate-limit (HTTP 403)
-    const FALLBACK_ITEMS = [
-      { name: "galeri.html", type: "file" }
+    const DAFTAR_HALAMAN = [
+      {
+        judul: "Galeri",
+        href: "./direktori/galeri.html",
+        label: "HALAMAN",
+        isDir: false,
+        deskripsi: "Dokumentasi kegiatan praktik, proyek siswa, dan publikasi visual jurusan."
+      },
+      {
+        judul: "PKL",
+        href: "./direktori/pkl/",
+        label: "FOLDER",
+        isDir: true,
+        deskripsi: "Informasi praktik kerja lapangan, panduan, dan administrasi industri."
+      },
+      {
+        judul: "Revisi Laporan PKL",
+        href: "./direktori/pkl/revisi_laporan.html",
+        label: "HALAMAN",
+        isDir: false,
+        deskripsi: "Pemeriksaan naskah laporan PKL sesuai kaidah KBBI, EYD V, dan struktur bab."
+      },
+      {
+        judul: "UKK",
+        href: "./direktori/ukk/",
+        label: "FOLDER",
+        isDir: true,
+        deskripsi: "Informasi uji kompetensi keahlian, kisi-kisi, dan agenda ujian praktik."
+      }
     ];
 
-    const JUDUL_KHUSUS = {
-      "galeri.html": "Galeri",
-      "pkl": "PKL",
-      "ukk": "UKK"
-    };
-
     const container = document.getElementById("daftar-link");
-    const repoInfo = document.getElementById("repo-info");
     const searchInput = document.getElementById("cari-modul");
-    const syncStatus = document.getElementById("sync-status");
-    const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${TARGET_DIR}`;
-
-    repoInfo.textContent = `${OWNER}/${REPO}/${TARGET_DIR}`;
-
-    let semuaItem = [];
-
-    function formatJudul(namaFile) {
-      const key = namaFile.toLowerCase();
-      if (JUDUL_KHUSUS[key]) return JUDUL_KHUSUS[key];
-
-      return namaFile
-        .replace(/\.html?$/i, "")
-        .replace(/^\d+[-_.\s]*/, "")
-        .replace(/[-_]+/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase());
-    }
-
-    function buatDeskripsi(namaFile, isDir) {
-      const bersih = namaFile.toLowerCase();
-      if (bersih.includes("galeri")) return "Dokumentasi kegiatan praktik, proyek siswa, dan publikasi visual jurusan.";
-      if (bersih.includes("pkl")) return "Informasi praktik kerja lapangan, jurnal, dan administrasi industri.";
-      if (bersih.includes("ukk")) return "Informasi uji kompetensi keahlian, kisi-kisi, dan agenda ujian praktik.";
-      if (bersih.includes("modul") || bersih.includes("materi")) return "Bahan ajar dan latihan praktik terstruktur untuk siswa RPL.";
-      return isDir
-        ? "Subfolder proyek atau aplikasi web mandiri di dalam direktori."
-        : "Halaman web interaktif yang dipublikasikan melalui repository.";
-    }
-
-    function susunItem(rawItems) {
-      const validItems = rawItems.filter((item) => {
-        if (!item || !item.name || item.name.startsWith(".")) return false;
-        if (item.type === "file" && item.name.toLowerCase() !== "index.html") {
-          return item.name.toLowerCase().endsWith(".html");
-        }
-        return item.type === "dir";
-      });
-
-      return validItems.map((item, idx) => {
-        const isDir = item.type === "dir";
-        return {
-          nomor: String(idx + 1).padStart(2, "0"),
-          judul: formatJudul(item.name),
-          href: isDir ? `./${TARGET_DIR}/${item.name}/` : `./${TARGET_DIR}/${item.name}`,
-          label: isDir ? "FOLDER" : "HALAMAN",
-          isDir,
-          deskripsi: buatDeskripsi(item.name, isDir)
-        };
-      });
-    }
 
     function renderGrid(filterText = "") {
       const q = filterText.trim().toLowerCase();
-      const filtered = semuaItem.filter((item) => item.judul.toLowerCase().includes(q));
+      const filtered = DAFTAR_HALAMAN.filter((item) => item.judul.toLowerCase().includes(q));
 
       if (!filtered.length) {
         container.innerHTML = `<div class="status-box">Tidak ada halaman yang cocok dengan kata kunci "<strong>${filterText}</strong>".</div>`;
@@ -239,70 +193,28 @@
       }
 
       container.innerHTML = filtered
-        .map((item) => `
-          <a href="${item.href}" class="module-card rpl-card">
-            <div class="rpl-card-top">
-              <span class="rpl-num">#${item.nomor}</span>
-              <span class="rpl-badge ${item.isDir ? "is-dir" : ""}">${item.label}</span>
-            </div>
-            <div>
-              <h3>${item.judul}</h3>
-              <p>${item.deskripsi}</p>
-            </div>
-            <div class="rpl-card-cta">Buka Halaman →</div>
-          </a>
-        `)
+        .map((item, idx) => {
+          const nomor = String(idx + 1).padStart(2, "0");
+          return `
+            <a href="${item.href}" class="module-card rpl-card">
+              <div class="rpl-card-top">
+                <span class="rpl-num">#${nomor}</span>
+                <span class="rpl-badge ${item.isDir ? "is-dir" : ""}">${item.label}</span>
+              </div>
+              <div>
+                <h3>${item.judul}</h3>
+                <p>${item.deskripsi}</p>
+              </div>
+              <div class="rpl-card-cta">Buka Halaman →</div>
+            </a>
+          `;
+        })
         .join("");
     }
 
-    function bacaCache() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (Date.now() - parsed.savedAt > CACHE_TTL_MS) return null;
-        return parsed.items || null;
-      } catch {
-        return null;
-      }
-    }
-
-    function simpanCache(items) {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items }));
-      } catch {
-        // Abaikan jika storage penuh/diblokir
-      }
-    }
-
-    async function muatDaftarLink() {
-      const cached = bacaCache();
-      if (cached && cached.length) {
-        semuaItem = susunItem(cached);
-        renderGrid();
-        syncStatus.textContent = "Menampilkan data tersimpan (cache) sambil menyinkronkan dengan GitHub...";
-      }
-
-      try {
-        const res = await fetch(apiUrl);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const items = await res.json();
-
-        simpanCache(items);
-        semuaItem = susunItem(items);
-        renderGrid();
-        syncStatus.textContent = "Sinkron langsung dengan GitHub API.";
-      } catch (err) {
-        if (!semuaItem.length) {
-          semuaItem = susunItem(FALLBACK_ITEMS);
-          renderGrid();
-        }
-        syncStatus.textContent = `Mode cadangan aktif (${err.message} — batas permintaan API GitHub tercapai).`;
-      }
-    }
-
     searchInput.addEventListener("input", (e) => renderGrid(e.target.value));
-    muatDaftarLink();
+    renderGrid();
   </script>
+  <script src="./navbar.js"></script>
 </body>
 </html>
