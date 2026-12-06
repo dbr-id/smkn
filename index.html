@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal RPL — Rekayasa Perangkat Lunak | SMKN Kasomalang</title>
+  <title>Rekayasa Perangkat Lunak — SMKN Kasomalang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,6 +15,7 @@
       gap: 18px;
       margin-top: 16px;
     }
+
     .rpl-card {
       display: flex;
       flex-direction: column;
@@ -22,30 +23,33 @@
       gap: 12px;
       background: #ffffff;
       color: #0f172a;
-      text-decoration: none;
       padding: 20px;
       border-radius: 16px;
       border-top: 4px solid #3730a3;
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
+
     .rpl-card:hover {
       transform: translateY(-4px);
       border-top-color: #00c4b4;
       box-shadow: 0 18px 34px rgba(15, 23, 42, 0.24);
     }
+
     .rpl-card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
+
     .rpl-num {
       font-family: "Fira Code", monospace;
       font-size: 0.82rem;
       font-weight: 700;
       color: #3730a3;
     }
+
     .rpl-badge {
       font-family: "Fira Code", monospace;
       font-size: 0.7rem;
@@ -55,27 +59,518 @@
       background: #eef2ff;
       color: #3730a3;
     }
-    .rpl-badge.is-dir {
+
+    .rpl-badge.teal {
       background: #ccfbf1;
       color: #0f766e;
     }
+
     .rpl-card h3 {
       font-size: 1.12rem;
       font-weight: 800;
       color: #0f172a;
       margin-bottom: 6px;
     }
+
     .rpl-card p {
       font-size: 0.88rem;
-      line-height: 1.5;
+      line-height: 1.55;
       color: #475569;
     }
-    .rpl-card-cta {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #3730a3;
+
+    .rpl-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       padding-top: 10px;
       border-top: 1px solid #e2e8f0;
+    }
+
+    .rpl-tag-pill {
+      font-family: "Fira Code", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .btn-ghost-sm {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #3730a3;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-ghost-sm:hover {
+      background: #e0e7ff;
+    }
+
+    /* --- MINI GAME 1: LOGIC SPRINT --- */
+    .game-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 24px;
+      border-top: 4px solid #00c4b4;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
+    }
+
+    .game-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .game-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hud-chip {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .hud-chip.best {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .game-prompt-label {
+      font-family: "Fira Code", monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #3730a3;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .game-question {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .game-code {
+      font-family: "Fira Code", monospace;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .game-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .game-opt-btn {
+      font-family: "Fira Code", monospace;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: left;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .game-opt-btn:hover:not(:disabled) {
+      border-color: #3730a3;
+      background: #eef2ff;
+      transform: translateY(-2px);
+    }
+
+    .game-opt-btn.correct {
+      border-color: #059669;
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .game-opt-btn.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .game-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .game-feedback.show {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .game-feedback.ok {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .game-feedback.err {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .game-next-btn {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: #3730a3;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+
+    .game-next-btn:hover {
+      background: #1877d2;
+    }
+
+    /* --- MINI GAME 2: ROBOT PENIUP LILIN --- */
+    .bot-game-wrap {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 24px;
+      border-top: 4px solid #3730a3;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
+    }
+
+    .bot-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .bot-level-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bot-lvl-btn {
+      font-family: "Fira Code", monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .bot-lvl-btn:hover {
+      border-color: #3730a3;
+      color: #3730a3;
+    }
+
+    .bot-lvl-btn.active {
+      background: #3730a3;
+      border-color: #3730a3;
+      color: #ffffff;
+    }
+
+    .bot-arena {
+      display: grid;
+      grid-template-columns: 292px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .bot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 64px);
+      grid-template-rows: repeat(4, 64px);
+      gap: 6px;
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 16px;
+      width: fit-content;
+      margin: 0 auto;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .bot-cell {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .bot-cell.wall {
+      background: #334155;
+      font-size: 1.15rem;
+    }
+
+    .bot-svg-wrap {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 4px 8px rgba(2, 132, 199, 0.35));
+      transition: transform 0.2s ease;
+    }
+
+    .bot-dir-badge {
+      position: absolute;
+      bottom: 3px;
+      right: 4px;
+      z-index: 3;
+      font-family: "Fira Code", monospace;
+      font-size: 0.6rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.85);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .wind-wave {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      font-family: "Fira Code", monospace;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+    }
+
+    .wind-wave.dir-0 { animation: blowUp 0.55s ease-out forwards; }
+    .wind-wave.dir-1 { animation: blowRight 0.55s ease-out forwards; }
+    .wind-wave.dir-2 { animation: blowDown 0.55s ease-out forwards; }
+    .wind-wave.dir-3 { animation: blowLeft 0.55s ease-out forwards; }
+
+    @keyframes blowRight {
+      0% { opacity: 1; transform: translateX(-6px) scale(0.85); }
+      100% { opacity: 0; transform: translateX(26px) scale(1.25); }
+    }
+
+    @keyframes blowLeft {
+      0% { opacity: 1; transform: translateX(6px) scale(0.85); }
+      100% { opacity: 0; transform: translateX(-26px) scale(1.25); }
+    }
+
+    @keyframes blowUp {
+      0% { opacity: 1; transform: translateY(6px) scale(0.85); }
+      100% { opacity: 0; transform: translateY(-26px) scale(1.25); }
+    }
+
+    @keyframes blowDown {
+      0% { opacity: 1; transform: translateY(-6px) scale(0.85); }
+      100% { opacity: 0; transform: translateY(26px) scale(1.25); }
+    }
+
+    .candle-out {
+      animation: puffOut 0.45s ease-out;
+    }
+
+    @keyframes puffOut {
+      0% { transform: scale(1.25); filter: brightness(1.5); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .bot-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bot-mission {
+      background: #eef2ff;
+      border-left: 4px solid #3730a3;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #1e1b4b;
+    }
+
+    .cmd-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cmd-btn {
+      font-family: "Fira Code", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      color: #ffffff;
+      background: #1877d2;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .cmd-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .cmd-btn.turn {
+      background: #4a2c82;
+    }
+
+    .cmd-btn.blow {
+      background: #0d9488;
+    }
+
+    .seq-box {
+      min-height: 76px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+    }
+
+    .seq-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seq-chip.running {
+      background: #fef08a;
+      border-color: #eab308;
+    }
+
+    .seq-chip:hover {
+      border-color: #dc2626;
+    }
+
+    .bot-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bot-run-btn {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      background: #059669;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .bot-run-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .bot-clear-btn {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .bot-status {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .bot-status.success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .bot-status.fail {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    @media (max-width: 780px) {
+      .bot-arena {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -110,12 +605,12 @@
             <span class="line w-55"></span>
             <span class="line w-80"></span>
           </div>
-          <div class="connected-pill">CONNECTED</div>
+          <div class="connected-pill">BUILD • TEST • SHIP</div>
         </div>
 
         <div class="floating-badge badge-code">&lt;/&gt;</div>
-        <div class="floating-badge badge-html">HTML</div>
-        <div class="floating-badge badge-css">CSS</div>
+        <div class="floating-badge badge-html">WEB</div>
+        <div class="floating-badge badge-css">APP</div>
 
         <div class="dashed-line line-top"></div>
         <div class="dashed-line line-bottom"></div>
@@ -124,96 +619,709 @@
       <div class="hero-content">
         <span class="eyebrow">KONSENTRASI KEAHLIAN • RPL</span>
         <h1>Rekayasa Perangkat Lunak — SMKN Kasomalang</h1>
-        <p class="subtitle">Pusat informasi, modul pembelajaran, dokumentasi proyek, dan layanan digital Konsentrasi Keahlian Rekayasa Perangkat Lunak.</p>
+        <p class="subtitle">Membangun nalar algoritma, perancangan basis data, antarmuka web &amp; aplikasi, serta keterampilan memecahkan masalah nyata melalui kode.</p>
       </div>
     </section>
 
-    <section class="modules-section">
+    <!-- Pengenalan Jurusan -->
+    <section class="modules-section" style="margin-bottom: 32px;">
       <div class="section-header">
         <div>
-          <h2>Halaman, Modul &amp; Layanan RPL</h2>
-          <p class="section-desc">Pilih halaman atau modul yang tersedia untuk mengakses informasi dan layanan jurusan.</p>
-        </div>
-        <div class="header-tools">
-          <input type="search" id="cari-modul" class="search-input" placeholder="Cari halaman..." aria-label="Cari halaman" />
+          <h2>Mengenal Jurusan RPL</h2>
+          <p class="section-desc">Keahlian inti yang dipelajari siswa dari logika dasar hingga pengembangan aplikasi siap pakai.</p>
         </div>
       </div>
 
-      <div id="daftar-link" class="module-grid rpl-grid"></div>
+      <div class="rpl-grid">
+        <article class="rpl-card">
+          <div class="rpl-card-top">
+            <span class="rpl-num">#01</span>
+            <span class="rpl-badge">LOGIKA &amp; KODE</span>
+          </div>
+          <div>
+            <h3>Algoritma &amp; Pemrograman</h3>
+            <p>Menyusun alur penyelesaian masalah secara runtut menggunakan flowchart, percabangan, perulangan, dan struktur data.</p>
+          </div>
+          <div class="rpl-tags">
+            <span class="rpl-tag-pill">Flowchart</span>
+            <span class="rpl-tag-pill">JavaScript</span>
+            <span class="rpl-tag-pill">Python</span>
+          </div>
+        </article>
+
+        <article class="rpl-card">
+          <div class="rpl-card-top">
+            <span class="rpl-num">#02</span>
+            <span class="rpl-badge teal">WEB &amp; UI</span>
+          </div>
+          <div>
+            <h3>Pengembangan Web &amp; Antarmuka</h3>
+            <p>Merancang tampilan halaman yang responsif, rapi, dan interaktif serta menghubungkannya dengan logika sisi server.</p>
+          </div>
+          <div class="rpl-tags">
+            <span class="rpl-tag-pill">HTML5</span>
+            <span class="rpl-tag-pill">CSS3</span>
+            <span class="rpl-tag-pill">PHP / Node.js</span>
+          </div>
+        </article>
+
+        <article class="rpl-card">
+          <div class="rpl-card-top">
+            <span class="rpl-num">#03</span>
+            <span class="rpl-badge">DATA &amp; SISTEM</span>
+          </div>
+          <div>
+            <h3>Basis Data &amp; CRUD</h3>
+            <p>Memodelkan relasi tabel, menyimpan data secara terstruktur, dan membuat fitur tambah, baca, ubah, serta hapus data.</p>
+          </div>
+          <div class="rpl-tags">
+            <span class="rpl-tag-pill">ERD</span>
+            <span class="rpl-tag-pill">SQL / MySQL</span>
+            <span class="rpl-tag-pill">CRUD</span>
+          </div>
+        </article>
+
+        <article class="rpl-card">
+          <div class="rpl-card-top">
+            <span class="rpl-num">#04</span>
+            <span class="rpl-badge teal">KARIER</span>
+          </div>
+          <div>
+            <h3>Peluang Masa Depan</h3>
+            <p>Membuka jalur karier sebagai Junior Web Developer, Quality Assurance, UI/UX helper, teknisi aplikasi, maupun wirausaha digital.</p>
+          </div>
+          <div class="rpl-tags">
+            <span class="rpl-tag-pill">Portofolio</span>
+            <span class="rpl-tag-pill">PKL &amp; UKK</span>
+            <span class="rpl-tag-pill">Problem Solving</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Game Algoritma: Robot Peniup Lilin -->
+    <section class="modules-section" style="margin-bottom: 32px;">
+      <div class="section-header">
+        <div>
+          <h2>Game Algoritma: Robot Peniup Lilin</h2>
+          <p class="section-desc">Susun urutan langkah algoritma agar robot mencapai posisi lilin dan meniupnya hingga padam (Level 1–3).</p>
+        </div>
+      </div>
+
+      <div class="bot-game-wrap">
+        <div class="bot-topbar">
+          <div class="bot-level-group" role="tablist" aria-label="Pilih level permainan">
+            <button type="button" class="bot-lvl-btn active" data-lvl="0">Level 1 • Dasar</button>
+            <button type="button" class="bot-lvl-btn" data-lvl="1">Level 2 • Belok</button>
+            <button type="button" class="bot-lvl-btn" data-lvl="2">Level 3 • Multi-Lilin</button>
+          </div>
+          <span class="hud-chip best" id="botLevelBadge">1 Lilin Aktif</span>
+        </div>
+
+        <div class="bot-arena">
+          <div id="botGrid" class="bot-grid" aria-label="Papan arena robot"></div>
+
+          <div class="bot-controls">
+            <div class="bot-mission" id="botMissionText"></div>
+
+            <div>
+              <p class="game-prompt-label">1. Tambah Blok Perintah (Klik untuk memasukkan):</p>
+              <div class="cmd-palette">
+                <button type="button" class="cmd-btn" data-cmd="FORWARD">↑ MAJU</button>
+                <button type="button" class="cmd-btn turn" data-cmd="LEFT">↺ BELOK KIRI</button>
+                <button type="button" class="cmd-btn turn" data-cmd="RIGHT">↻ BELOK KANAN</button>
+                <button type="button" class="cmd-btn blow" data-cmd="BLOW">💨 TIUP LILIN</button>
+              </div>
+            </div>
+
+            <div>
+              <p class="game-prompt-label">2. Urutan Algoritma Kamu (Klik blok untuk menghapus):</p>
+              <div id="seqBox" class="seq-box"></div>
+            </div>
+
+            <div class="bot-actions">
+              <button type="button" class="bot-run-btn" id="runBotBtn">▶ Jalankan Algoritma</button>
+              <button type="button" class="bot-clear-btn" id="clearSeqBtn">Ulang &amp; Bersihkan</button>
+            </div>
+
+            <div class="bot-status" id="botStatus">Susun langkah lalu tekan <strong>Jalankan Algoritma</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mini Game: RPL Logic & Code Sprint -->
+    <section class="modules-section">
+      <div class="section-header">
+        <div>
+          <h2>Mini Game: RPL Logic &amp; Code Sprint</h2>
+          <p class="section-desc">Uji ketelitian membaca kode, logika kondisi, dan konsep dasar Rekayasa Perangkat Lunak.</p>
+        </div>
+      </div>
+
+      <div class="game-box">
+        <div class="game-hud">
+          <div class="game-stats">
+            <span class="hud-chip" id="soalProgress">Soal 1/5</span>
+            <span class="hud-chip" id="skorSekarang">Skor: 0</span>
+            <span class="hud-chip best" id="skorTerbaik">Skor Terbaik: 0</span>
+          </div>
+          <button type="button" class="btn-ghost-sm" id="ulangGameBtn">Mulai Ulang</button>
+        </div>
+
+        <div id="gameArea">
+          <p class="game-prompt-label" id="kategoriSoal">ALGORITMA</p>
+          <h3 class="game-question" id="teksSoal">Memuat tantangan...</h3>
+          <pre class="game-code" id="cuplikanKode"></pre>
+          <div class="game-options" id="pilihanJawaban"></div>
+          <div class="game-feedback" id="umpanBalik">
+            <span id="penjelasanJawaban"></span>
+            <button type="button" class="game-next-btn" id="lanjutSoalBtn">Soal Berikutnya →</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <footer class="site-footer">
       <span>Rekayasa Perangkat Lunak • SMKN Kasomalang</span>
-      <span>Portal Jurusan</span>
+      <span>Belajar &amp; Berkarya</span>
     </footer>
   </main>
 
   <script>
-    const DAFTAR_HALAMAN = [
-      {
-        judul: "Galeri",
-        href: "./direktori/galeri.html",
-        label: "HALAMAN",
-        isDir: false,
-        deskripsi: "Dokumentasi kegiatan praktik, proyek siswa, dan publikasi visual jurusan."
-      },
-      {
-        judul: "PKL",
-        href: "./direktori/pkl/",
-        label: "FOLDER",
-        isDir: true,
-        deskripsi: "Informasi praktik kerja lapangan, panduan, dan administrasi industri."
-      },
-      {
-        judul: "Revisi Laporan PKL",
-        href: "./direktori/pkl/revisi_laporan.html",
-        label: "HALAMAN",
-        isDir: false,
-        deskripsi: "Pemeriksaan naskah laporan PKL sesuai kaidah KBBI, EYD V, dan struktur bab."
-      },
-      {
-        judul: "UKK",
-        href: "./direktori/ukk/",
-        label: "FOLDER",
-        isDir: true,
-        deskripsi: "Informasi uji kompetensi keahlian, kisi-kisi, dan agenda ujian praktik."
-      }
-    ];
+    (() => {
+      const DIRS = [
+        { dx: 0, dy: -1, label: "ATAS" },
+        { dx: 1, dy: 0, label: "KANAN" },
+        { dx: 0, dy: 1, label: "BAWAH" },
+        { dx: -1, dy: 0, label: "KIRI" }
+      ];
 
-    const container = document.getElementById("daftar-link");
-    const searchInput = document.getElementById("cari-modul");
+      const CMD_META = {
+        FORWARD: "↑ MAJU",
+        LEFT: "↺ BELOK KIRI",
+        RIGHT: "↻ BELOK KANAN",
+        BLOW: "💨 TIUP LILIN"
+      };
 
-    function renderGrid(filterText = "") {
-      const q = filterText.trim().toLowerCase();
-      const filtered = DAFTAR_HALAMAN.filter((item) => item.judul.toLowerCase().includes(q));
+      const LEVELS = [
+        {
+          title: "Level 1 — Jalan Lurus & Tiup",
+          mission: "Robot menghadap ke <strong>KANAN</strong>. Gerakkan robot maju ke lilin menyala (🕯️), lalu beri perintah <strong>TIUP LILIN</strong>.",
+          start: { x: 0, y: 1, dir: 1 },
+          walls: [],
+          candles: [{ x: 3, y: 1 }]
+        },
+        {
+          title: "Level 2 — Belok Menuju Target",
+          mission: "Robot menghadap ke <strong>KANAN</strong>. Hindari penghalang (🧱), belok ke arah lilin, lalu tiup lilin hingga padam.",
+          start: { x: 0, y: 0, dir: 1 },
+          walls: [{ x: 2, y: 0 }, { x: 2, y: 1 }],
+          candles: [{ x: 3, y: 2 }]
+        },
+        {
+          title: "Level 3 — Padamkan Semua Lilin",
+          mission: "Terdapat <strong>2 lilin menyala</strong>. Susun langkah berurutan agar robot mengunjungi keduanya dan meniup masing-masing lilin.",
+          start: { x: 0, y: 3, dir: 0 },
+          walls: [{ x: 1, y: 2 }, { x: 2, y: 1 }],
+          candles: [{ x: 0, y: 0 }, { x: 3, y: 0 }]
+        }
+      ];
 
-      if (!filtered.length) {
-        container.innerHTML = `<div class="status-box">Tidak ada halaman yang cocok dengan kata kunci "<strong>${filterText}</strong>".</div>`;
-        return;
-      }
+      let currentLvlIdx = 0;
+      let botState = { x: 0, y: 1, dir: 1 };
+      let litCandles = [];
+      let sequence = [];
+      let isRunning = false;
+      let windEffect = null;
+      const recentlyBlownCoords = new Set();
 
-      container.innerHTML = filtered
-        .map((item, idx) => {
-          const nomor = String(idx + 1).padStart(2, "0");
+      const gridEl = document.getElementById("botGrid");
+      const seqBoxEl = document.getElementById("seqBox");
+      const missionEl = document.getElementById("botMissionText");
+      const statusEl = document.getElementById("botStatus");
+      const badgeEl = document.getElementById("botLevelBadge");
+      const runBtn = document.getElementById("runBotBtn");
+      const clearBtn = document.getElementById("clearSeqBtn");
+      const lvlBtns = document.querySelectorAll(".bot-lvl-btn");
+      const cmdBtns = document.querySelectorAll(".cmd-btn");
+
+      function createRobotSvg(dir) {
+        if (dir === 1) {
           return `
-            <a href="${item.href}" class="module-card rpl-card">
-              <div class="rpl-card-top">
-                <span class="rpl-num">#${nomor}</span>
-                <span class="rpl-badge ${item.isDir ? "is-dir" : ""}">${item.label}</span>
-              </div>
-              <div>
-                <h3>${item.judul}</h3>
-                <p>${item.deskripsi}</p>
-              </div>
-              <div class="rpl-card-cta">Buka Halaman →</div>
-            </a>
+            <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-label="Robot menghadap kanan">
+              <defs>
+                <linearGradient id="botBodyR" x1="12" y1="22" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+                <linearGradient id="botHeadR" x1="12" y1="8" x2="35" y2="23" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#cbd5e1"/>
+                </linearGradient>
+              </defs>
+              <line x1="20" y1="9" x2="20" y2="4" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="20" cy="4" r="3" fill="#22d3ee"/>
+              <rect x="12" y="9" width="21" height="14" rx="5" fill="url(#botHeadR)" stroke="#0f172a" stroke-width="2"/>
+              <rect x="24" y="12" width="7" height="6.5" rx="2.5" fill="#0f172a"/>
+              <circle cx="28.2" cy="15.2" r="2" fill="#22d3ee"/>
+              <path d="M33 17.5L39 19.5L33 21.5Z" fill="#00c4b4" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>
+              <rect x="14" y="24" width="18" height="14" rx="4.5" fill="url(#botBodyR)" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="25" cy="30.5" r="2.6" fill="#a5f3fc"/>
+              <rect x="19" y="26" width="7" height="4.5" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="15" y="38" width="7" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="24" y="38" width="7" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+            </svg>
           `;
-        })
-        .join("");
-    }
+        }
 
-    searchInput.addEventListener("input", (e) => renderGrid(e.target.value));
-    renderGrid();
+        if (dir === 3) {
+          return `
+            <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-label="Robot menghadap kiri">
+              <defs>
+                <linearGradient id="botBodyL" x1="16" y1="22" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+                <linearGradient id="botHeadL" x1="17" y1="8" x2="40" y2="23" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#cbd5e1"/>
+                </linearGradient>
+              </defs>
+              <line x1="32" y1="9" x2="32" y2="4" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="32" cy="4" r="3" fill="#22d3ee"/>
+              <rect x="19" y="9" width="21" height="14" rx="5" fill="url(#botHeadL)" stroke="#0f172a" stroke-width="2"/>
+              <rect x="21" y="12" width="7" height="6.5" rx="2.5" fill="#0f172a"/>
+              <circle cx="23.8" cy="15.2" r="2" fill="#22d3ee"/>
+              <path d="M19 17.5L13 19.5L19 21.5Z" fill="#00c4b4" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round"/>
+              <rect x="20" y="24" width="18" height="14" rx="4.5" fill="url(#botBodyL)" stroke="#0f172a" stroke-width="2"/>
+              <circle cx="27" cy="30.5" r="2.6" fill="#a5f3fc"/>
+              <rect x="26" y="26" width="7" height="4.5" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="21" y="38" width="7" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="30" y="38" width="7" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+            </svg>
+          `;
+        }
+
+        if (dir === 0) {
+          return `
+            <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-label="Robot menghadap atas">
+              <defs>
+                <linearGradient id="botBodyU" x1="14" y1="23" x2="38" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#1e40af"/>
+                </linearGradient>
+              </defs>
+              <line x1="26" y1="9" x2="26" y2="3" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="22.5,6.5 26,2 29.5,6.5" fill="#22d3ee"/>
+              <rect x="10" y="12" width="3.5" height="8" rx="1.5" fill="#38bdf8"/>
+              <rect x="38.5" y="12" width="3.5" height="8" rx="1.5" fill="#38bdf8"/>
+              <rect x="14" y="9" width="24" height="14" rx="5" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+              <rect x="18" y="13" width="16" height="6" rx="2.5" fill="#94a3b8"/>
+              <rect x="14" y="24" width="24" height="14" rx="4.5" fill="url(#botBodyU)" stroke="#0f172a" stroke-width="2"/>
+              <rect x="20" y="28" width="12" height="5" rx="2" fill="#93c5fd" fill-opacity="0.7"/>
+              <rect x="16" y="38" width="7.5" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+              <rect x="28.5" y="38" width="7.5" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+            </svg>
+          `;
+        }
+
+        return `
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-label="Robot menghadap depan bawah">
+            <defs>
+              <linearGradient id="botBodyD" x1="14" y1="23" x2="38" y2="41" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+              <linearGradient id="botVisorD" x1="16" y1="11" x2="36" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+            </defs>
+            <line x1="26" y1="9" x2="26" y2="4" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="26" cy="4" r="3" fill="#22d3ee"/>
+            <rect x="9.5" y="12" width="4" height="8" rx="1.5" fill="#00c4b4"/>
+            <rect x="38.5" y="12" width="4" height="8" rx="1.5" fill="#00c4b4"/>
+            <rect x="14" y="9" width="24" height="14" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+            <rect x="16.5" y="11.5" width="19" height="8.5" rx="3.5" fill="url(#botVisorD)"/>
+            <circle cx="21.5" cy="15.8" r="2.3" fill="#22d3ee"/>
+            <circle cx="30.5" cy="15.8" r="2.3" fill="#22d3ee"/>
+            <circle cx="26" cy="21.2" r="2" fill="#00c4b4"/>
+            <rect x="9" y="25.5" width="4.5" height="9" rx="2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.6"/>
+            <rect x="38.5" y="25.5" width="4.5" height="9" rx="2" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.6"/>
+            <rect x="14" y="24" width="24" height="14" rx="4.5" fill="url(#botBodyD)" stroke="#0f172a" stroke-width="2"/>
+            <rect x="20" y="28" width="12" height="5.5" rx="2" fill="#0f172a" fill-opacity="0.35"/>
+            <circle cx="26" cy="30.7" r="2.2" fill="#5eead4"/>
+            <rect x="16" y="38" width="7.5" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="28.5" y="38" width="7.5" height="7" rx="2.5" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+          </svg>
+        `;
+      }
+
+      function resetLevel(idx, keepSequence = false) {
+        currentLvlIdx = idx;
+        const lvl = LEVELS[currentLvlIdx];
+        botState = { ...lvl.start };
+        litCandles = lvl.candles.map((c) => ({ ...c, lit: true }));
+        windEffect = null;
+        recentlyBlownCoords.clear();
+        if (!keepSequence) sequence = [];
+
+        lvlBtns.forEach((btn, i) => btn.classList.toggle("active", i === currentLvlIdx));
+        missionEl.innerHTML = lvl.mission;
+        badgeEl.textContent = `${litCandles.length} Lilin Aktif`;
+        statusEl.className = "bot-status";
+        statusEl.innerHTML = `Robot di titik awal (menghadap <strong>${DIRS[botState.dir].label}</strong>).`;
+        renderGrid();
+        renderSequence();
+      }
+
+      function renderGrid() {
+        const lvl = LEVELS[currentLvlIdx];
+        gridEl.innerHTML = "";
+
+        for (let y = 0; y < 4; y++) {
+          for (let x = 0; x < 4; x++) {
+            const cell = document.createElement("div");
+            cell.className = "bot-cell";
+
+            const isWall = lvl.walls.some((w) => w.x === x && w.y === y);
+            const candle = litCandles.find((c) => c.x === x && c.y === y);
+            const isBot = botState.x === x && botState.y === y;
+
+            if (isWall) {
+              cell.classList.add("wall");
+              cell.textContent = "🧱";
+            } else if (candle) {
+              const span = document.createElement("span");
+              span.textContent = candle.lit ? "🕯️" : "💨";
+              if (recentlyBlownCoords.has(`${x},${y}`)) {
+                span.className = "candle-out";
+              }
+              cell.appendChild(span);
+            }
+
+            if (isBot) {
+              const botWrap = document.createElement("div");
+              botWrap.className = "bot-svg-wrap";
+              botWrap.innerHTML = createRobotSvg(botState.dir);
+              cell.appendChild(botWrap);
+
+              const dirTag = document.createElement("span");
+              dirTag.className = "bot-dir-badge";
+              dirTag.textContent = DIRS[botState.dir].label;
+              cell.appendChild(dirTag);
+            }
+
+            if (windEffect && windEffect.x === x && windEffect.y === y) {
+              const windEl = document.createElement("span");
+              windEl.className = `wind-wave dir-${windEffect.dir}`;
+              windEl.textContent = "〰💨";
+              cell.appendChild(windEl);
+            }
+
+            gridEl.appendChild(cell);
+          }
+        }
+      }
+
+      function renderSequence(activeIdx = -1) {
+        if (!sequence.length) {
+          seqBoxEl.innerHTML = `<span style="font-size:0.8rem;color:#64748b;">Belum ada perintah. Klik tombol perintah di atas untuk menyusun algoritma.</span>`;
+          return;
+        }
+
+        seqBoxEl.innerHTML = sequence
+          .map((cmd, i) => {
+            const cls = i === activeIdx ? "seq-chip running" : "seq-chip";
+            return `<button type="button" class="${cls}" data-idx="${i}" title="Klik untuk hapus">${i + 1}. ${CMD_META[cmd]} ✕</button>`;
+          })
+          .join("");
+
+        seqBoxEl.querySelectorAll(".seq-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            if (isRunning) return;
+            const removeIdx = Number(chip.getAttribute("data-idx"));
+            sequence.splice(removeIdx, 1);
+            renderSequence();
+          });
+        });
+      }
+
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      async function runSequence() {
+        if (isRunning) return;
+        if (!sequence.length) {
+          statusEl.className = "bot-status fail";
+          statusEl.textContent = "Tambahkan minimal satu blok perintah terlebih dahulu.";
+          return;
+        }
+
+        isRunning = true;
+        runBtn.disabled = true;
+        resetLevel(currentLvlIdx, true);
+
+        const lvl = LEVELS[currentLvlIdx];
+        let blownCount = 0;
+
+        for (let i = 0; i < sequence.length; i++) {
+          const cmd = sequence[i];
+          windEffect = null;
+          renderSequence(i);
+          await sleep(340);
+
+          if (cmd === "LEFT") {
+            botState.dir = (botState.dir + 3) % 4;
+          } else if (cmd === "RIGHT") {
+            botState.dir = (botState.dir + 1) % 4;
+          } else if (cmd === "FORWARD") {
+            const d = DIRS[botState.dir];
+            const nx = botState.x + d.dx;
+            const ny = botState.y + d.dy;
+            const hitWall = lvl.walls.some((w) => w.x === nx && w.y === ny);
+
+            if (nx < 0 || nx > 3 || ny < 0 || ny > 3 || hitWall) {
+              renderGrid();
+              statusEl.className = "bot-status fail";
+              statusEl.textContent = `Langkah ke-${i + 1} (${CMD_META[cmd]}) menabrak batas/penghalang! Perbaiki urutan algoritma.`;
+              isRunning = false;
+              runBtn.disabled = false;
+              return;
+            }
+            botState.x = nx;
+            botState.y = ny;
+          } else if (cmd === "BLOW") {
+            windEffect = { x: botState.x, y: botState.y, dir: botState.dir };
+            const targetCandle = litCandles.find((c) => c.x === botState.x && c.y === botState.y);
+            if (targetCandle && targetCandle.lit) {
+              targetCandle.lit = false;
+              blownCount += 1;
+              recentlyBlownCoords.add(`${botState.x},${botState.y}`);
+            }
+          }
+
+          renderGrid();
+          if (cmd === "BLOW") {
+            await sleep(480);
+            windEffect = null;
+            renderGrid();
+          }
+        }
+
+        renderSequence(-1);
+        const remaining = litCandles.filter((c) => c.lit).length;
+        badgeEl.textContent = `${remaining} Lilin Aktif`;
+
+        if (remaining === 0 && blownCount === litCandles.length) {
+          statusEl.className = "bot-status success";
+          statusEl.innerHTML = `🎉 Berhasil! Semua lilin padam dalam <strong>${sequence.length} langkah</strong>.`;
+        } else {
+          statusEl.className = "bot-status fail";
+          statusEl.innerHTML = `Masih ada <strong>${remaining} lilin menyala</strong>. Pastikan robot berada tepat di kotak lilin lalu menjalankan <strong>TIUP LILIN</strong>.`;
+        }
+
+        isRunning = false;
+        runBtn.disabled = false;
+      }
+
+      lvlBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isRunning) return;
+          resetLevel(Number(btn.getAttribute("data-lvl")));
+        });
+      });
+
+      cmdBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isRunning) return;
+          sequence.push(btn.getAttribute("data-cmd"));
+          renderSequence();
+        });
+      });
+
+      clearBtn.addEventListener("click", () => {
+        if (isRunning) return;
+        sequence = [];
+        resetLevel(currentLvlIdx, false);
+        statusEl.className = "bot-status";
+        statusEl.innerHTML = `Robot kembali ke titik awal &amp; urutan dibersihkan.`;
+      });
+
+      runBtn.addEventListener("click", runSequence);
+      resetLevel(0);
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const BANK_SOAL = [
+        {
+          kategori: "ALGORITMA & LOGIKA",
+          soal: "Berapakah nilai akhir variabel `total` setelah perulangan di bawah selesai dijalankan?",
+          kode: "let total = 0;\nfor (let i = 1; i <= 4; i++) {\n  if (i % 2 === 0) total += i;\n}\nconsole.log(total);",
+          opsi: ["6", "10", "4", "8"],
+          benar: 0,
+          penjelasan: "Angka genap dari 1 sampai 4 adalah 2 dan 4. Jadi 2 + 4 = 6."
+        },
+        {
+          kategori: "WEB & DOM",
+          soal: "Apa hasil keluaran dari ekspresi perbandingan longgar (`==`) berikut?",
+          kode: 'const nilai = "10";\nconst target = 10;\nconsole.log(nilai == target);',
+          opsi: ["true", "false", "undefined", "NaN"],
+          benar: 0,
+          penjelasan: 'Operator `==` melakukan konversi tipe otomatis sehingga string "10" dianggap sama dengan angka 10 (`true`).'
+        },
+        {
+          kategori: "BASIS DATA (SQL)",
+          soal: "Perintah SQL mana yang digunakan untuk mengambil data dari tabel `siswa` dengan jurusan `RPL`?",
+          kode: "-- Pilih query yang paling tepat untuk membaca data:\nSELECT ... FROM siswa ...",
+          opsi: [
+            "SELECT * FROM siswa WHERE jurusan = 'RPL';",
+            "GET * FROM siswa IF jurusan = 'RPL';",
+            "FETCH ALL siswa WHEN jurusan == 'RPL';",
+            "READ siswa WHERE jurusan IS 'RPL';"
+          ],
+          benar: 0,
+          penjelasan: "Sintaks standar SQL untuk memfilter baris data menggunakan klausa `SELECT`, `FROM`, dan `WHERE`."
+        },
+        {
+          kategori: "STRUKTUR DATA",
+          soal: "Elemen apakah yang tampil saat mengakses indeks ke-2 dari array berikut?",
+          kode: 'const stack = ["HTML", "CSS", "JavaScript", "SQL"];\nconsole.log(stack[2]);',
+          opsi: ["JavaScript", "CSS", "SQL", "HTML"],
+          benar: 0,
+          penjelasan: "Indeks array dimulai dari 0: indeks 0 = HTML, indeks 1 = CSS, indeks 2 = JavaScript."
+        },
+        {
+          kategori: "REKAYASA PERANGKAT LUNAK",
+          soal: "Mengapa tahap pengujian (testing) dan dokumentasi penting sebelum aplikasi diserahkan ke pengguna?",
+          kode: "// Analisis kebutuhan -> Desain -> Coding -> Testing -> Rilis",
+          opsi: [
+            "Mendeteksi bug lebih awal & memudahkan perawatan sistem",
+            "Menghapus kebutuhan pembaruan fitur selamanya",
+            "Menggantikan seluruh proses perancangan basis data",
+            "Membuat ukuran file gambar menjadi lebih besar"
+          ],
+          benar: 0,
+          penjelasan: "Pengujian menemukan kesalahan logika/tampilan lebih awal, sedangkan dokumentasi membantu pemeliharaan kode."
+        }
+      ];
+
+      const BEST_KEY = "rpl_logic_sprint_best_v1";
+      let indeksSoal = 0;
+      let skor = 0;
+      let sudahJawab = false;
+      let skorTerbaik = Number(localStorage.getItem(BEST_KEY) || 0);
+
+      const elProgress = document.getElementById("soalProgress");
+      const elSkor = document.getElementById("skorSekarang");
+      const elTerbaik = document.getElementById("skorTerbaik");
+      const elKategori = document.getElementById("kategoriSoal");
+      const elSoal = document.getElementById("teksSoal");
+      const elKode = document.getElementById("cuplikanKode");
+      const elOpsi = document.getElementById("pilihanJawaban");
+      const elFeedback = document.getElementById("umpanBalik");
+      const elPenjelasan = document.getElementById("penjelasanJawaban");
+      const btnLanjut = document.getElementById("lanjutSoalBtn");
+      const btnUlang = document.getElementById("ulangGameBtn");
+
+      function perbaruiHud() {
+        elProgress.textContent = `Soal ${Math.min(indeksSoal + 1, BANK_SOAL.length)}/${BANK_SOAL.length}`;
+        elSkor.textContent = `Skor: ${skor}`;
+        elTerbaik.textContent = `Skor Terbaik: ${skorTerbaik}`;
+      }
+
+      function tampilkanSoal() {
+        sudahJawab = false;
+        elFeedback.className = "game-feedback";
+        const item = BANK_SOAL[indeksSoal];
+
+        elKategori.textContent = item.kategori;
+        elSoal.textContent = item.soal;
+        elKode.textContent = item.kode;
+        elOpsi.innerHTML = "";
+
+        item.opsi.forEach((teksOpsi, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "game-opt-btn";
+          btn.textContent = `${String.fromCharCode(65 + idx)}. ${teksOpsi}`;
+          btn.addEventListener("click", () => pilihJawaban(idx, btn));
+          elOpsi.appendChild(btn);
+        });
+
+        perbaruiHud();
+      }
+
+      function pilihJawaban(idxDipilih, tombolDipilih) {
+        if (sudahJawab) return;
+        sudahJawab = true;
+
+        const item = BANK_SOAL[indeksSoal];
+        const semuaTombol = elOpsi.querySelectorAll(".game-opt-btn");
+        semuaTombol.forEach((b) => (b.disabled = true));
+
+        const benar = idxDipilih === item.benar;
+        if (benar) {
+          skor += 20;
+          tombolDipilih.classList.add("correct");
+          if (skor > skorTerbaik) {
+            skorTerbaik = skor;
+            localStorage.setItem(BEST_KEY, String(skorTerbaik));
+          }
+          elFeedback.className = "game-feedback show ok";
+        } else {
+          tombolDipilih.classList.add("wrong");
+          if (semuaTombol[item.benar]) {
+            semuaTombol[item.benar].classList.add("correct");
+          }
+          elFeedback.className = "game-feedback show err";
+        }
+
+        elPenjelasan.textContent = `${benar ? "Tepat! +20 poin. " : "Kurang tepat. "}${item.penjelasan}`;
+        btnLanjut.textContent = indeksSoal < BANK_SOAL.length - 1 ? "Soal Berikutnya →" : "Lihat Hasil Akhir";
+        perbaruiHud();
+      }
+
+      function tampilkanRingkasanAkhir() {
+        elKategori.textContent = "TANTANGAN SELESAI";
+        elSoal.textContent = `Skor Akhir Kamu: ${skor} dari ${BANK_SOAL.length * 20} poin`;
+        elKode.textContent =
+          skor >= 80
+            ? '// Status: Mantap! Logika dasar & pemahaman RPL kamu sudah sangat kuat.'
+            : skor >= 40
+              ? '// Status: Bagus! Terus latihan membaca kode & alur logika setiap hari.'
+              : '// Status: Awal yang baik! Coba ulangi lagi untuk mengasah ketelitian kode.';
+        elOpsi.innerHTML = "";
+        elFeedback.className = "game-feedback show ok";
+        elPenjelasan.textContent = `Skor terbaik tersimpan di perangkat ini: ${skorTerbaik} poin.`;
+        btnLanjut.textContent = "Main Lagi ↻";
+      }
+
+      btnLanjut.addEventListener("click", () => {
+        if (indeksSoal >= BANK_SOAL.length) {
+          mulaiUlangGame();
+          return;
+        }
+        if (indeksSoal < BANK_SOAL.length - 1) {
+          indeksSoal += 1;
+          tampilkanSoal();
+        } else {
+          indeksSoal = BANK_SOAL.length;
+          tampilkanRingkasanAkhir();
+        }
+      });
+
+      function mulaiUlangGame() {
+        indeksSoal = 0;
+        skor = 0;
+        tampilkanSoal();
+      }
+
+      btnUlang.addEventListener("click", mulaiUlangGame);
+      tampilkanSoal();
+    })();
   </script>
   <script src="./navbar.js"></script>
 </body>
