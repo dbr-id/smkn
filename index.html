@@ -8,6 +8,77 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
+  <style>
+    /* Fallback inti agar kartu & grid tetap rapi meski style.css belum ter-cache */
+    .rpl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    .rpl-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 20px;
+      border-radius: 16px;
+      border-top: 4px solid #3730a3;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .rpl-card:hover {
+      transform: translateY(-4px);
+      border-top-color: #00c4b4;
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.24);
+    }
+    .rpl-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .rpl-num {
+      font-family: "Fira Code", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #3730a3;
+    }
+    .rpl-badge {
+      font-family: "Fira Code", monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+    .rpl-badge.is-dir {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+    .rpl-card h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    .rpl-card p {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #475569;
+    }
+    .rpl-card-cta {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #3730a3;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
 </head>
 <body>
   <!-- Dekorasi Gelombang Latar -->
@@ -77,7 +148,7 @@
         </div>
       </div>
 
-      <div id="daftar-link" class="module-grid">
+      <div id="daftar-link" class="module-grid rpl-grid">
         <div class="status-box">Sedang memuat daftar halaman dari folder <code>direktori/</code>...</div>
       </div>
     </section>
@@ -93,7 +164,6 @@
     const REPO = "smkn";
     const TARGET_DIR = "direktori"; // Kosongkan "" jika ingin membaca root repo
 
-    // Judul kustom berdasarkan nama file (huruf kecil)
     const JUDUL_KHUSUS = {
       "galeri.html": "Galeri"
     };
@@ -139,18 +209,16 @@
 
       container.innerHTML = filtered
         .map((item) => `
-          <a href="${item.href}" class="module-card">
-            <div class="card-top">
-              <span class="module-num">#${item.nomor}</span>
-              <span class="module-type ${item.isDir ? "is-dir" : ""}">${item.label}</span>
+          <a href="${item.href}" class="module-card rpl-card">
+            <div class="rpl-card-top">
+              <span class="rpl-num">#${item.nomor}</span>
+              <span class="rpl-badge ${item.isDir ? "is-dir" : ""}">${item.label}</span>
             </div>
-            <div class="card-body">
+            <div>
               <h3>${item.judul}</h3>
               <p>${item.deskripsi}</p>
             </div>
-            <div class="card-footer">
-              <span class="card-arrow">Buka Halaman →</span>
-            </div>
+            <div class="rpl-card-cta">Buka Halaman →</div>
           </a>
         `)
         .join("");
